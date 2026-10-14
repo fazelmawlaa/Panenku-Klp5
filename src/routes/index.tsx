@@ -16,7 +16,6 @@ import { KonsultasiPage } from '@/features/konsultasi/pages/KonsultasiPage';
 import { SellerLayout } from '@/components/seller/SellerLayout';
 import SellerDashboardPage from '@/pages/seller/SellerDashboardPage';
 import SellerMarketplacePage from '@/pages/seller/SellerMarketplacePage';
-import SellerProductsPage from '@/pages/seller/SellerProductsPage';
 import AddProductPage from '@/pages/seller/AddProductPage';
 import SellerWastePage from '@/pages/seller/SellerWastePage';
 import AddWastePage from '@/pages/seller/AddWastePage';
@@ -47,7 +46,7 @@ export const router = createBrowserRouter([
     children: [
       {
         path: '',
-        element: <Navigate to="dasbor" replace />,
+        element: <Navigate to="marketplace" replace />,
       },
       {
         path: 'dasbor',
