@@ -5,6 +5,7 @@ import { MentorService } from './MentorService';
 import { BuyerDashboardService } from './BuyerDashboardService';
 import { authService, AuthService } from './AuthService';
 import { cartService, CartService } from './CartService';
+import { aiService, AIService } from './AIService';
 
 export const productService = new ProductService(mockProducts);
 export const orderService = new OrderService();
@@ -20,4 +21,6 @@ export {
   AuthService,
   cartService,
   CartService,
+  aiService,
+  AIService,
 };

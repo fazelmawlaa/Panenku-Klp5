@@ -34,7 +34,7 @@ export const RegisterPage: React.FC = () => {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccessMsg(null);
@@ -58,8 +58,8 @@ export const RegisterPage: React.FC = () => {
 
     setIsLoading(true);
 
-    setTimeout(() => {
-      const res = authService.register({
+    try {
+      const res = await authService.register({
         name,
         email,
         password,
@@ -84,7 +84,10 @@ export const RegisterPage: React.FC = () => {
           navigate('/pembeli/dasbor');
         }
       }, 700);
-    }, 400);
+    } catch {
+      setIsLoading(false);
+      setError('Terjadi kendala saat pendaftaran. Silakan coba lagi.');
+    }
   };
 
   return (

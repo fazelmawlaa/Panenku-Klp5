@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Mentor, ChatSession, MentorCategory } from "@/types";
 import { mentorService } from "@/services";
@@ -101,6 +101,26 @@ export function KonsultasiPage() {
 
       {/* Main Content */}
       <div className="space-y-6">
+        {/* AI Quick Banner */}
+        <div className="bg-gradient-to-r from-emerald-900 via-teal-900 to-green-950 text-white rounded-2xl p-4 md:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-emerald-700/50 shadow-xs">
+          <div className="flex items-center gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-emerald-300 border border-white/10 shrink-0">
+              <Sparkles className="w-5 h-5 text-amber-300" />
+            </div>
+            <div>
+              <h3 className="font-bold text-sm text-white flex items-center gap-2">
+                Panenku AI Agronomist 24/7
+                <span className="text-[10px] bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 px-2 py-0.5 rounded-full font-semibold">
+                  Gratis & Instan
+                </span>
+              </h3>
+              <p className="text-xs text-emerald-100/80 mt-0.5">
+                Butuh diagnosis hama kilat, saran harga, atau tips tanam? Gunakan widget AI di pojok kanan bawah kapan saja!
+              </p>
+            </div>
+          </div>
+        </div>
+
         {/* Search Bar */}
         <div className="flex items-center gap-3">
           <div className="flex-1 relative">

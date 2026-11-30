@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useLocation, useNavigate, Link } from 'react-router-dom';
+import { useLocation, Link } from 'react-router-dom';
 import {
   MapPin,
   Truck,
@@ -19,7 +19,6 @@ import cabaiBusukImg from '@/assets/cabai_busuk.jpg';
 
 export const CheckoutPage: React.FC = () => {
   const location = useLocation();
-  const navigate = useNavigate();
 
   // Get data passed from CartPage or fallback to current cart
   const state = location.state as {

@@ -14,7 +14,7 @@ export const LoginPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -29,8 +29,8 @@ export const LoginPage: React.FC = () => {
 
     setIsLoading(true);
 
-    setTimeout(() => {
-      const res = authService.login(email, password);
+    try {
+      const res = await authService.login(email, password);
       setIsLoading(false);
 
       if (!res.success || !res.user) {
@@ -44,7 +44,10 @@ export const LoginPage: React.FC = () => {
       } else {
         navigate('/pembeli/dasbor');
       }
-    }, 400);
+    } catch {
+      setIsLoading(false);
+      setError('Terjadi kendala saat login. Silakan coba lagi.');
+    }
   };
 
   return (

@@ -1,5 +1,6 @@
 import type { User } from '@/types';
 import { mockUsers } from '@/data/mockData';
+import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 
 const USERS_STORAGE_KEY = 'panenku_users';
 const CURRENT_USER_STORAGE_KEY = 'panenku_current_user';
@@ -50,27 +51,148 @@ export class AuthService {
     return null;
   }
 
-  public login(email: string, _password?: string): AuthResult {
+  public async login(email: string, password?: string): Promise<AuthResult> {
     const trimmedEmail = email.trim().toLowerCase();
-    const users = this.getUsers();
 
+    // 1. Coba Autentikasi Resmi Supabase Auth jika password diinput & Supabase aktif
+    if (isSupabaseConfigured && password) {
+      try {
+        const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({
+          email: trimmedEmail,
+          password: password,
+        });
+
+        if (!authErr && authData.user) {
+          const authUser = authData.user;
+          let userRole: 'pembeli' | 'penjual' =
+            (authUser.user_metadata?.role as 'pembeli' | 'penjual') || 'penjual';
+          let userName: string =
+            authUser.user_metadata?.name ||
+            authUser.email?.split('@')[0] ||
+            'Petani Panenku';
+          let userPhone: string | undefined = authUser.user_metadata?.phone;
+          let userLoc: string | undefined = authUser.user_metadata?.location;
+
+          // Coba ambil atau sinkronkan dengan tabel profiles
+          try {
+            const { data: profData } = await supabase
+              .from('profiles')
+              .select('*')
+              .eq('id', authUser.id)
+              .maybeSingle();
+
+            if (profData) {
+              userName = profData.name || userName;
+              userRole = (profData.role as 'pembeli' | 'penjual') || userRole;
+              userPhone = profData.phone || userPhone;
+              userLoc = profData.location || userLoc;
+            } else {
+              // Jika belum ada di tabel profiles, buatkan otomatis
+              await supabase.from('profiles').insert([
+                {
+                  id: authUser.id,
+                  email: authUser.email || trimmedEmail,
+                  name: userName,
+                  role: userRole,
+                  phone: userPhone || null,
+                  location: userLoc || null,
+                },
+              ]);
+            }
+          } catch (profErr) {
+            console.warn('Gagal membaca tabel profiles, menggunakan metadata akun:', profErr);
+          }
+
+          const loggedInUser: User = {
+            id: authUser.id,
+            name: userName,
+            email: authUser.email || trimmedEmail,
+            role: userRole,
+            phone: userPhone,
+            location: userLoc,
+          };
+
+          localStorage.setItem(CURRENT_USER_STORAGE_KEY, JSON.stringify(loggedInUser));
+          return { success: true, user: loggedInUser };
+        }
+
+        if (authErr && authErr.message.includes('Email not confirmed')) {
+          return {
+            success: false,
+            error:
+              'Email akun ini belum dikonfirmasi di Supabase. Silakan periksa inbox email Anda atau nonaktifkan "Confirm email" di Supabase Dashboard (Authentication -> Providers -> Email).',
+          };
+        }
+      } catch (authException) {
+        console.warn('Supabase Auth exception, mencoba metode alternatif:', authException);
+      }
+    }
+
+    // 2. Cek apakah ada di tabel profiles Supabase (misal dibuat dari SQL seed / admin)
+    if (isSupabaseConfigured) {
+      try {
+        const { data: prof, error: profErr } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('email', trimmedEmail)
+          .maybeSingle();
+
+        if (!profErr && prof) {
+          const user: User = {
+            id: prof.id,
+            name: prof.name,
+            email: prof.email,
+            role: prof.role as 'pembeli' | 'penjual',
+            phone: prof.phone || undefined,
+            location: prof.location || undefined,
+          };
+
+          // Jika ada password dan user belum terdaftar di Supabase Auth, otomatis daftarkan di auth
+          if (password) {
+            supabase.auth
+              .signUp({
+                email: trimmedEmail,
+                password: password,
+                options: {
+                  data: {
+                    name: prof.name,
+                    role: prof.role,
+                    phone: prof.phone,
+                    location: prof.location,
+                  },
+                },
+              })
+              .catch(() => {});
+          }
+
+          localStorage.setItem(CURRENT_USER_STORAGE_KEY, JSON.stringify(user));
+          return { success: true, user };
+        }
+      } catch (e) {
+        console.warn('Supabase profile query failed:', e);
+      }
+    }
+
+    // 3. Fallback ke akun lokal / mock
+    const users = this.getUsers();
     const user = users.find((u) => u.email.toLowerCase() === trimmedEmail);
 
-    if (!user) {
+    if (user) {
+      localStorage.setItem(CURRENT_USER_STORAGE_KEY, JSON.stringify(user));
       return {
-        success: false,
-        error: 'Email tidak ditemukan. Silakan periksa kembali atau daftar akun baru.',
+        success: true,
+        user,
       };
     }
 
-    localStorage.setItem(CURRENT_USER_STORAGE_KEY, JSON.stringify(user));
     return {
-      success: true,
-      user,
+      success: false,
+      error:
+        'Akun tidak ditemukan. Silakan periksa kembali email Anda atau klik "Daftar sekarang" untuk membuat akun baru.',
     };
   }
 
-  public register(payload: RegisterPayload): AuthResult {
+  public async register(payload: RegisterPayload): Promise<AuthResult> {
     const trimmedEmail = payload.email.trim().toLowerCase();
     const trimmedName = payload.name.trim();
 
@@ -84,18 +206,60 @@ export class AuthService {
       return { success: false, error: 'Kata sandi minimal 6 karakter.' };
     }
 
-    const users = this.getUsers();
-    const exists = users.some((u) => u.email.toLowerCase() === trimmedEmail);
+    let userId = String(Date.now());
 
-    if (exists) {
-      return {
-        success: false,
-        error: 'Email ini sudah terdaftar. Silakan gunakan email lain atau masuk.',
-      };
+    // 1. Daftarkan ke Supabase Auth jika terhubung
+    if (isSupabaseConfigured) {
+      try {
+        const { data: authData, error: authErr } = await supabase.auth.signUp({
+          email: trimmedEmail,
+          password: payload.password,
+          options: {
+            data: {
+              name: trimmedName,
+              role: payload.role,
+              phone: payload.phone?.trim() || null,
+              location: payload.location?.trim() || null,
+            },
+          },
+        });
+
+        if (authErr) {
+          console.warn('Supabase signUp warning:', authErr.message);
+          if (authErr.message.includes('User already registered')) {
+            return {
+              success: false,
+              error: 'Email ini sudah terdaftar di Supabase. Silakan langsung masuk.',
+            };
+          }
+        }
+
+        if (authData?.user) {
+          userId = authData.user.id;
+        }
+
+        // Simpan juga ke tabel profiles
+        const { error: profErr } = await supabase.from('profiles').upsert([
+          {
+            id: userId,
+            email: trimmedEmail,
+            name: trimmedName,
+            role: payload.role,
+            phone: payload.phone?.trim() || null,
+            location: payload.location?.trim() || null,
+          },
+        ]);
+
+        if (profErr) {
+          console.warn('Gagal menyimpan profil ke tabel Supabase:', profErr.message);
+        }
+      } catch (err) {
+        console.error('Pendaftaran Supabase gagal:', err);
+      }
     }
 
     const newUser: User = {
-      id: String(Date.now()),
+      id: userId,
       name: trimmedName,
       email: trimmedEmail,
       role: payload.role,
@@ -103,7 +267,9 @@ export class AuthService {
       location: payload.location?.trim() || undefined,
     };
 
-    const updatedUsers = [...users, newUser];
+    // Sinkronkan ke penyimpanan lokal
+    const users = this.getUsers();
+    const updatedUsers = [...users.filter((u) => u.email.toLowerCase() !== trimmedEmail), newUser];
     localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(updatedUsers));
     localStorage.setItem(CURRENT_USER_STORAGE_KEY, JSON.stringify(newUser));
 
@@ -115,6 +281,9 @@ export class AuthService {
 
   public logout(): void {
     localStorage.removeItem(CURRENT_USER_STORAGE_KEY);
+    if (isSupabaseConfigured) {
+      supabase.auth.signOut().catch(() => {});
+    }
   }
 }
 

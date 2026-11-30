@@ -12,7 +12,6 @@ import {
   AlertCircle,
   Truck,
 } from 'lucide-react';
-import { AppNavbar } from '@/components/layout/AppNavbar';
 import { cartService } from '@/services/CartService';
 import type { CartItem } from '@/types';
 import cabaiBusukImg from '@/assets/cabai_busuk.jpg';
@@ -23,7 +22,7 @@ export const CartPage: React.FC = () => {
   const [items, setItems] = useState<CartItem[]>([]);
   const [selectedItemIds, setSelectedItemIds] = useState<string[]>([]);
   const [promoCode, setPromoCode] = useState('');
-  const [appliedPromo, setAppliedPromo] = useState<string | null>(null);
+  const [, setAppliedPromo] = useState<string | null>(null);
   const [promoDiscount, setPromoDiscount] = useState(0);
   const [promoError, setPromoError] = useState<string | null>(null);
   const [promoSuccess, setPromoSuccess] = useState<string | null>(null);

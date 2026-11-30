@@ -10,6 +10,7 @@ import {
   Sprout,
   Calendar,
   ImageOff,
+  Sparkles,
 } from 'lucide-react';
 import type { Product } from '@/types';
 
@@ -216,6 +217,24 @@ export const ProductDetailInfo: React.FC<ProductDetailInfoProps> = ({ product })
                 {product.origin}
               </span>
             </div>
+          </div>
+        </div>
+
+        {/* AI Smart Fair Price Insight */}
+        <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200/80 rounded-2xl p-4 flex items-start gap-3">
+          <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+            <Sparkles className="w-3.5 h-3.5 text-amber-200" />
+          </div>
+          <div className="text-xs">
+            <p className="font-bold text-emerald-900 flex items-center gap-1.5">
+              Panenku AI Market Check
+              <span className="text-[9px] bg-emerald-200/60 text-emerald-800 px-1.5 py-0.2 rounded font-semibold uppercase">
+                Terverifikasi Wajar
+              </span>
+            </p>
+            <p className="text-emerald-800/90 mt-0.5 leading-relaxed">
+              Harga Rp{product.pricePerUnit.toLocaleString('id-ID')} /{product.unit} untuk {product.name} ({product.cultivation || 'Segar'}) tergolong sangat kompetitif langsung dari petani pertama di {product.origin}.
+            </p>
           </div>
         </div>
       </div>

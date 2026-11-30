@@ -26,6 +26,26 @@ export interface Product {
   cultivation?: 'Organik' | 'Konvensional';
   image: string;
   description?: string;
+  aiSuggestedPrice?: number;
+  aiAnalysisNote?: string;
+}
+
+export interface AIPricingAdvice {
+  recommendedPrice: number;
+  minPrice: number;
+  maxPrice: number;
+  demandLevel: 'Tinggi' | 'Sedang' | 'Rendah';
+  marketAnalysis: string;
+  sellingTips: string[];
+  competitiveEdge: string;
+}
+
+export interface AIChatMessage {
+  id: string;
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+  timestamp: string;
+  category?: 'harga' | 'hama' | 'tanam' | 'limbah' | 'rekomendasi' | 'umum';
 }
 
 export interface CartItem {
