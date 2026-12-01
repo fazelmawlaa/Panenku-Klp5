@@ -1,28 +1,13 @@
 import type { CartItem, Product } from '@/types';
-import cabaiBusukImg from '@/assets/cabai_busuk.jpg';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 
 const CART_STORAGE_KEY = 'panenku_cart_items';
 
-export const initialCartItems: CartItem[] = [
-  {
-    product: {
-      id: 'limbah-1',
-      name: 'Cabai Busuk',
-      type: 'limbah',
-      category: 'Limbah Pertanian',
-      origin: 'Aceh Jaya',
-      sellerName: 'Urfan Husain',
-      pricePerUnit: 10000,
-      unit: 'kg',
-      stock: 50,
-      image: cabaiBusukImg,
-      description:
-        'Limbah cabai sortir berkualitas untuk bahan baku pupuk organik dan ekstraksi capsaicin.',
-    },
-    qty: 4,
-  },
-];
+// ==============================================================================
+// DATA DUMMY TELAH DIHAPUS - Cart sekarang kosong untuk user baru
+// ==============================================================================
+
+export const initialCartItems: CartItem[] = [];
 
 export class CartService {
   private getStoredItems(): CartItem[] {
@@ -34,9 +19,8 @@ export class CartService {
     } catch (e) {
       console.error('Failed to parse cart items', e);
     }
-    // Set default initial cart item
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(initialCartItems));
-    return initialCartItems;
+    // Return empty cart for new users
+    return [];
   }
 
   public getItems(): CartItem[] {

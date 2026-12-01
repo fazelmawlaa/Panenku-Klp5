@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Plus,
@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { initialSellerWaste } from '@/data/sellerWasteStore';
 import type { SellerWasteItem } from '@/data/sellerWasteStore';
+import { productService } from '@/services';
 import farmingBg from '@/assets/farming_bg.png';
 
 export const SellerWastePage: React.FC = () => {
@@ -31,6 +32,37 @@ export const SellerWastePage: React.FC = () => {
   });
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    productService.fetchFromSupabase().then((dbProducts) => {
+      const dbLimbah = dbProducts.filter((p) => p.type === 'limbah');
+      if (dbLimbah.length > 0) {
+        setWasteItems((prev) => {
+          const prevIds = new Set(prev.map((w) => w.id));
+          const newFromDb: SellerWasteItem[] = dbLimbah
+            .filter((p) => !prevIds.has(p.id))
+            .map((p) => ({
+              id: p.id,
+              name: p.name,
+              category: p.category,
+              categoryBadge: 'LIMBAH TANI',
+              source: p.origin || 'Lahan Mandiri',
+              volume: p.stock,
+              unit: p.unit || 'kg',
+              pricePerUnit: p.pricePerUnit,
+              image: p.image || '/images/default.jpg',
+              description: p.description || '',
+            }));
+          if (newFromDb.length > 0) {
+            const merged = [...newFromDb, ...prev];
+            localStorage.setItem('panenku_seller_waste', JSON.stringify(merged));
+            return merged;
+          }
+          return prev;
+        });
+      }
+    });
+  }, []);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);

@@ -7,11 +7,14 @@ import {
   RotateCcw,
   Plus,
   ArrowLeft,
-  FileText
+  FileText,
+  Sparkles
 } from 'lucide-react';
 import farmingBg from '@/assets/farming_bg.png';
 import { initialSellerWaste } from '@/data/sellerWasteStore';
 import type { SellerWasteItem } from '@/data/sellerWasteStore';
+import { aiService, productService, authService } from '@/services';
+import { AIPriceRecommender } from '@/components/ai/AIPriceRecommender';
 
 export const AddWastePage: React.FC = () => {
   const navigate = useNavigate();
@@ -38,6 +41,29 @@ export const AddWastePage: React.FC = () => {
   const [cardValue, setCardValue] = useState('BCA - 1234567890 (a.n. Fazel)');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
+
+  const handleGenerateAIDescription = async () => {
+    if (!name.trim()) {
+      alert('Silakan isi nama produk limbah terlebih dahulu.');
+      return;
+    }
+    setIsGeneratingDesc(true);
+    try {
+      const generated = await aiService.generateProductDescription({
+        productName: name,
+        category: category || 'Limbah Pertanian',
+        cultivation: 'Sirkular Limbah Organik',
+        origin: source || 'Indonesia',
+        type: 'limbah',
+      });
+      setDescription(generated);
+    } catch (err) {
+      console.error('Failed generating description:', err);
+    } finally {
+      setIsGeneratingDesc(false);
+    }
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -66,7 +92,7 @@ export const AddWastePage: React.FC = () => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!name.trim()) {
@@ -86,15 +112,19 @@ export const AddWastePage: React.FC = () => {
       }
     }
 
+    const cleanPrice = parseInt(price.replace(/\D/g, '') || '0', 10);
+    const cleanStock = parseInt(stock.replace(/\D/g, '') || '0', 10);
+    const cleanUnit = unit.toLowerCase().includes('kilo') ? 'kg' : unit.toLowerCase().includes('ton') ? 'ton' : 'karung';
+
     const newWasteItem: SellerWasteItem = {
       id: `waste-${Date.now()}`,
       name: name.trim(),
       category: category || 'Sekam & Jerami Padi',
       categoryBadge: 'LIMBAH TANI',
       source: source.trim() || 'Lahan Pertanian Mandiri',
-      volume: parseInt(stock.replace(/\D/g, '') || '0', 10),
-      unit: unit.toLowerCase().includes('kilo') ? 'kg' : unit.toLowerCase().includes('ton') ? 'ton' : 'karung',
-      pricePerUnit: parseInt(price.replace(/\D/g, '') || '0', 10),
+      volume: cleanStock,
+      unit: cleanUnit,
+      pricePerUnit: cleanPrice,
       image:
         imagePreview ||
         'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80',
@@ -108,6 +138,30 @@ export const AddWastePage: React.FC = () => {
 
     const updated = [newWasteItem, ...currentList];
     localStorage.setItem('panenku_seller_waste', JSON.stringify(updated));
+
+    // Sinkronisasi ke Supabase
+    try {
+      const currentUser = authService.currentUser;
+      await productService.addProduct({
+        id: newWasteItem.id,
+        name: newWasteItem.name,
+        type: 'limbah',
+        category: newWasteItem.category,
+        origin: newWasteItem.source,
+        sellerName: currentUser?.name || 'Petani Fazel',
+        sellerId: currentUser?.id,
+        pricePerUnit: cleanPrice,
+        unit: cleanUnit,
+        stock: cleanStock,
+        maxStock: cleanStock,
+        cultivation: 'Sirkular Limbah Organik',
+        image: newWasteItem.image,
+        description: newWasteItem.description,
+        aiSuggestedPrice: cleanPrice,
+      });
+    } catch (err) {
+      console.warn('Gagal sync limbah ke Supabase:', err);
+    }
 
     setTimeout(() => {
       setIsSubmitting(false);
@@ -261,6 +315,19 @@ export const AddWastePage: React.FC = () => {
             />
           </div>
 
+          {/* AI Price Recommender */}
+          <div className="pt-1">
+            <AIPriceRecommender
+              productName={name || 'Limbah Pertanian'}
+              category={category || 'Limbah Pertanian'}
+              type="limbah"
+              origin={source || 'Indonesia'}
+              unit={unit.toLowerCase().includes('kilo') ? 'kg' : unit.toLowerCase().includes('ton') ? 'ton' : 'karung'}
+              currentPrice={parseInt(price.replace(/\D/g, '') || '0', 10)}
+              onApplyPrice={(recPrice) => setPrice(String(recPrice))}
+            />
+          </div>
+
           {/* 5. Foto Limbah (Large Upload Area) */}
           <div className="space-y-1.5">
             <label className="block text-xs font-bold text-gray-700">
@@ -312,9 +379,21 @@ export const AddWastePage: React.FC = () => {
 
           {/* 6. Deskripsi */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-gray-700">
-              Deskripsi
-            </label>
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-bold text-gray-700">
+                Deskripsi
+              </label>
+              <button
+                type="button"
+                onClick={handleGenerateAIDescription}
+                disabled={isGeneratingDesc}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold text-[#006738] bg-[#ecfdf5] hover:bg-[#d1fae5] border border-[#a7f3d0] transition-colors disabled:opacity-50 cursor-pointer"
+                title="Generate deskripsi limbah otomatis menggunakan AI"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#006738]" />
+                <span>{isGeneratingDesc ? 'Sedang Membuat AI...' : '✨ Buat Deskripsi AI'}</span>
+              </button>
+            </div>
             <textarea
               rows={3}
               placeholder="Jelaskan kualitas, asal-usul, kelembaban, dan ketersediaan limbah pertanian Anda..."

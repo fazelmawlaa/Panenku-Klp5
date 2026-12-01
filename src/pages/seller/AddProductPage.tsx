@@ -12,11 +12,14 @@ import {
   RotateCcw,
   Plus,
   Image as ImageIcon,
-  ArrowLeft
+  ArrowLeft,
+  Sparkles
 } from 'lucide-react';
 import farmingBg from '@/assets/farming_bg.png';
 import { initialSellerProducts } from '@/data/sellerProductsStore';
 import type { SellerProductItem } from '@/data/sellerProductsStore';
+import { AIPriceRecommender } from '@/components/ai/AIPriceRecommender';
+import { productService, aiService, authService } from '@/services';
 
 interface ProductTypeOption {
   key: 'preorder' | 'ready' | 'limbah';
@@ -84,6 +87,29 @@ export const AddProductPage: React.FC = () => {
   const [cardValue, setCardValue] = useState('BCA - 1234567890 (a.n. Fazel)');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
+
+  const handleGenerateAIDescription = async () => {
+    if (!name.trim()) {
+      alert('Silakan isi nama produk terlebih dahulu.');
+      return;
+    }
+    setIsGeneratingDesc(true);
+    try {
+      const generated = await aiService.generateProductDescription({
+        productName: name,
+        category: category,
+        cultivation: cultivation,
+        origin: 'Indonesia',
+        type: currentType.key,
+      });
+      setDescription(generated);
+    } catch (err) {
+      console.error('Failed generating description:', err);
+    } finally {
+      setIsGeneratingDesc(false);
+    }
+  };
 
   const handlePrevType = () => {
     setTypeIndex((prev) => (prev === 0 ? productTypeOptions.length - 1 : prev - 1));
@@ -121,7 +147,7 @@ export const AddProductPage: React.FC = () => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!name.trim()) {
@@ -149,6 +175,10 @@ export const AddProductPage: React.FC = () => {
     else if (category.includes('Buah')) categoryBadge = 'BUAH';
     else if (category.includes('Limbah')) categoryBadge = 'LIMBAH';
 
+    const cleanPrice = parseInt(price.replace(/\D/g, '') || '0', 10);
+    const cleanStock = parseInt(stock.replace(/\D/g, '') || '0', 10);
+    const cleanUnit = unit.toLowerCase().includes('kilo') ? 'kg' : unit.toLowerCase().includes('ton') ? 'ton' : 'satuan';
+
     const newProduct: SellerProductItem = {
       id: `prod-${Date.now()}`,
       name: name.trim(),
@@ -156,9 +186,9 @@ export const AddProductPage: React.FC = () => {
       category: category,
       categoryBadge: categoryBadge,
       cultivation: cultivation.toUpperCase(),
-      pricePerUnit: parseInt(price.replace(/\D/g, '') || '0', 10),
-      unit: unit.toLowerCase().includes('kilo') ? 'kg' : unit.toLowerCase().includes('ton') ? 'ton' : 'satuan',
-      stock: parseInt(stock.replace(/\D/g, '') || '0', 10),
+      pricePerUnit: cleanPrice,
+      unit: cleanUnit,
+      stock: cleanStock,
       harvestStatus: currentType.key === 'preorder' ? harvestDate || 'Segera' : undefined,
       image:
         imagePreview ||
@@ -171,8 +201,34 @@ export const AddProductPage: React.FC = () => {
       },
     };
 
+    // Save to local storage for instant offline UI
     const updated = [newProduct, ...currentList];
     localStorage.setItem('panenku_seller_products', JSON.stringify(updated));
+
+    // Sync to Supabase in background
+    try {
+      const currentUser = authService.currentUser;
+      await productService.addProduct({
+        id: newProduct.id,
+        name: newProduct.name,
+        type: currentType.key === 'limbah' ? 'limbah' : currentType.key === 'preorder' ? 'preorder' : 'ready',
+        category: newProduct.category,
+        origin: 'Indonesia',
+        sellerName: currentUser?.name || 'Petani Fazel',
+        sellerId: currentUser?.id,
+        pricePerUnit: cleanPrice,
+        unit: cleanUnit,
+        stock: cleanStock,
+        maxStock: cleanStock,
+        harvestDate: newProduct.harvestStatus,
+        cultivation: cultivation,
+        image: newProduct.image,
+        description: newProduct.description,
+        aiSuggestedPrice: cleanPrice,
+      });
+    } catch (err) {
+      console.warn('Gagal sinkronisasi produk baru ke Supabase:', err);
+    }
 
     setTimeout(() => {
       setIsSubmitting(false);
@@ -354,6 +410,19 @@ export const AddProductPage: React.FC = () => {
             </div>
           </div>
 
+          {/* AI Price Recommender Widget */}
+          <div className="pt-1">
+            <AIPriceRecommender
+              productName={name}
+              category={category}
+              type={currentType.key}
+              cultivation={cultivation.toLowerCase().includes('organik') ? 'Organik' : 'Konvensional'}
+              unit={unit.toLowerCase().includes('kilo') ? 'kg' : unit.toLowerCase().includes('ton') ? 'ton' : 'satuan'}
+              currentPrice={parseInt(price.replace(/\D/g, '') || '0', 10)}
+              onApplyPrice={(recPrice) => setPrice(String(recPrice))}
+            />
+          </div>
+
           {/* 4. Estimasi Stok Hasil Panen & Estimasi Masa Panen */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-1.5">
@@ -435,9 +504,21 @@ export const AddProductPage: React.FC = () => {
 
           {/* 6. Deskripsi */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-gray-700">
-              Deskripsi
-            </label>
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-bold text-gray-700">
+                Deskripsi
+              </label>
+              <button
+                type="button"
+                onClick={handleGenerateAIDescription}
+                disabled={isGeneratingDesc}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold text-[#006738] bg-[#ecfdf5] hover:bg-[#d1fae5] border border-[#a7f3d0] transition-colors disabled:opacity-50 cursor-pointer"
+                title="Generate deskripsi produk otomatis menggunakan AI"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#006738]" />
+                <span>{isGeneratingDesc ? 'Sedang Membuat AI...' : '✨ Buat Deskripsi AI'}</span>
+              </button>
+            </div>
             <textarea
               rows={3}
               placeholder="Jelaskan kualitas, asal, dan keunggulan produk Anda..."

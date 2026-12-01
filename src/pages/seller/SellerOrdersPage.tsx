@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import bgDashboard from '@/assets/bg_dashboard.jpg';
 import {
   ClipboardList,
@@ -16,6 +16,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import type { OrderStatus } from '@/types';
+import { orderService } from '@/services';
 
 // ── Types & Mock Data ──────────────────────────────────────────────
 
@@ -32,120 +33,11 @@ interface SellerOrder {
   notes?: string;
 }
 
-const MOCK_ORDERS: SellerOrder[] = [
-  {
-    id: 'SES-325-3967',
-    buyerName: 'fazel',
-    productName: 'Konsultasi: Muhammad Fazel Mawla',
-    productCategory: 'Konsultasi',
-    qty: 1,
-    unit: 'sesi',
-    total: 75000,
-    status: 'Dibayar',
-    createdAt: '2026-10-12T09:00:00Z',
-  },
-  {
-    id: 'ORD-5127',
-    buyerName: 'Muhammad Fazel Mawla',
-    productName: 'Sekam Padi',
-    productCategory: 'Limbah Pertanian',
-    qty: 1,
-    unit: 'kg',
-    total: 19500,
-    status: 'Selesai',
-    createdAt: '2026-10-11T14:30:00Z',
-    notes: 'Tolong dikemas rapi',
-  },
-  {
-    id: 'ORD-11813',
-    buyerName: 'Muhammad Fazel Mawla',
-    productName: 'Sekam Padi',
-    productCategory: 'Limbah Pertanian',
-    qty: 1,
-    unit: 'kg',
-    total: 19500,
-    status: 'Selesai',
-    createdAt: '2026-10-10T10:00:00Z',
-  },
-  {
-    id: 'ORD-11814',
-    buyerName: 'Muhammad Fazel Mawla',
-    productName: 'Sekam Padi',
-    productCategory: 'Limbah Pertanian',
-    qty: 1,
-    unit: 'kg',
-    total: 19500,
-    status: 'Selesai',
-    createdAt: '2026-10-10T09:15:00Z',
-  },
-  {
-    id: 'ORD-11815',
-    buyerName: 'Muhammad Fazel Mawla',
-    productName: 'Sekam Padi',
-    productCategory: 'Limbah Pertanian',
-    qty: 1,
-    unit: 'kg',
-    total: 19500,
-    status: 'Selesai',
-    createdAt: '2026-10-09T16:00:00Z',
-  },
-  {
-    id: 'ORD-7087-1',
-    buyerName: 'Muhammad Fazel Mawla',
-    productName: 'Bawang Merah',
-    productCategory: 'Sayuran',
-    qty: 1,
-    unit: 'kg',
-    total: 40000,
-    status: 'Menunggu',
-    createdAt: '2026-10-13T08:15:00Z',
-    notes: 'Tolong pilihkan yang besar-besar',
-  },
-  {
-    id: 'ORD-11756',
-    buyerName: 'Ibrahim Zarqa Islamy',
-    productName: 'Bawang Merah',
-    productCategory: 'Sayuran',
-    qty: 1,
-    unit: 'kg',
-    total: 34000,
-    status: 'Menunggu',
-    createdAt: '2026-10-13T07:45:00Z',
-  },
-  {
-    id: 'ORD-8049',
-    buyerName: 'muhammad',
-    productName: 'Bawang Merah',
-    productCategory: 'Sayuran',
-    qty: 1,
-    unit: 'kg',
-    total: 37000,
-    status: 'Dibayar',
-    createdAt: '2026-10-12T14:20:00Z',
-  },
-  {
-    id: 'ORD-7087-2',
-    buyerName: 'fazel',
-    productName: 'Bawang Merah',
-    productCategory: 'Sayuran',
-    qty: 1,
-    unit: 'kg',
-    total: 40000,
-    status: 'Selesai',
-    createdAt: '2026-10-12T10:00:00Z',
-  },
-  {
-    id: 'ORD-7087-3',
-    buyerName: 'fazel',
-    productName: 'Bawang Merah',
-    productCategory: 'Sayuran',
-    qty: 1,
-    unit: 'kg',
-    total: 40000,
-    status: 'Ditolak',
-    createdAt: '2026-10-11T12:00:00Z',
-  },
-];
+// ==============================================================================
+// DATA DUMMY TELAH DIHAPUS - Semua order sekarang dari Supabase
+// ==============================================================================
+
+const MOCK_ORDERS: SellerOrder[] = [];
 
 // ── Status Config ─────────────────────────────────────────────────
 
@@ -376,10 +268,59 @@ export const SellerOrdersPage: React.FC = () => {
   const [filterStatus, setFilterStatus] = useState<OrderStatus | 'Semua'>('Semua');
   const [searchQuery, setSearchQuery] = useState('');
 
+  useEffect(() => {
+    orderService.fetchFromSupabase().then((dbOrders) => {
+      if (dbOrders && dbOrders.length > 0) {
+        setOrders((prev) => {
+          const prevIds = new Set(prev.map((o) => o.id));
+          const newMapped: SellerOrder[] = [];
+          for (const ord of dbOrders) {
+            if (!prevIds.has(ord.id)) {
+              if (ord.items && ord.items.length > 0) {
+                for (const itm of ord.items) {
+                  newMapped.push({
+                    id: ord.id,
+                    buyerName: ord.buyerName || 'Pembeli',
+                    productName: itm.product.name,
+                    productCategory: itm.product.category,
+                    qty: itm.qty,
+                    unit: itm.product.unit,
+                    total: ord.total,
+                    status: ord.status,
+                    createdAt: ord.createdAt,
+                    notes: ord.notes,
+                  });
+                }
+              } else {
+                newMapped.push({
+                  id: ord.id,
+                  buyerName: ord.buyerName || 'Pembeli',
+                  productName: 'Pesanan Agribisnis',
+                  productCategory: 'Hasil Tani',
+                  qty: 1,
+                  unit: 'paket',
+                  total: ord.total,
+                  status: ord.status,
+                  createdAt: ord.createdAt,
+                  notes: ord.notes,
+                });
+              }
+            }
+          }
+          if (newMapped.length > 0) {
+            return [...newMapped, ...prev];
+          }
+          return prev;
+        });
+      }
+    });
+  }, []);
+
   const handleUpdateStatus = (id: string, status: OrderStatus) => {
     setOrders((prev) =>
       prev.map((o) => (o.id === id ? { ...o, status } : o))
     );
+    orderService.updateStatus(id, status);
   };
 
   const filteredOrders = orders.filter((o) => {

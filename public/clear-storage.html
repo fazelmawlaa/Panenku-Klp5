@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clear Storage - Panenku</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            color: #1a202c;
+            font-size: 28px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        
+        .subtitle {
+            color: #718096;
+            text-align: center;
+            margin-bottom: 32px;
+            font-size: 14px;
+        }
+        
+        .info-box {
+            background: #edf2f7;
+            border-left: 4px solid #4299e1;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            font-size: 14px;
+            color: #2d3748;
+        }
+        
+        .keys-list {
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .keys-list h3 {
+            font-size: 14px;
+            color: #4a5568;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        
+        .key-item {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #2d3748;
+            padding: 6px 10px;
+            background: white;
+            border-radius: 4px;
+            margin-bottom: 6px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 12px;
+        }
+        
+        .clear-btn {
+            background: #f56565;
+            color: white;
+        }
+        
+        .clear-btn:hover {
+            background: #e53e3e;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 101, 101, 0.4);
+        }
+        
+        .back-btn {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .back-btn:hover {
+            background: #cbd5e0;
+        }
+        
+        .status {
+            text-align: center;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 16px;
+            font-size: 14px;
+            font-weight: 500;
+            display: none;
+        }
+        
+        .status.success {
+            background: #c6f6d5;
+            color: #22543d;
+            display: block;
+        }
+        
+        .status.error {
+            background: #fed7d7;
+            color: #742a2a;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧹 Clear Storage</h1>
+        <p class="subtitle">Bersihkan data dummy dari localStorage</p>
+        
+        <div class="info-box">
+            ⚠️ <strong>Perhatian:</strong> Tindakan ini akan menghapus semua data dummy dari browser Anda dan me-refresh halaman.
+        </div>
+        
+        <div class="keys-list">
+            <h3>Keys yang akan dihapus:</h3>
+            <div class="key-item">panenku_cart_items</div>
+            <div class="key-item">panenku_buyer_transactions</div>
+            <div class="key-item">panenku_buyer_stats</div>
+            <div class="key-item">panenku_users</div>
+            <div class="key-item">panenku_current_user</div>
+            <div class="key-item">panenku_seller_products</div>
+            <div class="key-item">panenku_seller_waste</div>
+            <div class="key-item">panenku_seller_orders</div>
+        </div>
+        
+        <button class="clear-btn" onclick="clearStorage()">
+            Clear Storage & Refresh
+        </button>
+        
+        <button class="back-btn" onclick="goBack()">
+            Kembali ke Dashboard
+        </button>
+        
+        <div id="status" class="status"></div>
+    </div>
+
+    <script>
+        const KEYS_TO_CLEAR = [
+            'panenku_cart_items',
+            'panenku_buyer_transactions',
+            'panenku_buyer_stats',
+            'panenku_users',
+            'panenku_current_user',
+            'panenku_seller_products',
+            'panenku_seller_waste',
+            'panenku_seller_orders'
+        ];
+
+        function clearStorage() {
+            try {
+                let clearedCount = 0;
+                
+                KEYS_TO_CLEAR.forEach(key => {
+                    if (localStorage.getItem(key) !== null) {
+                        localStorage.removeItem(key);
+                        clearedCount++;
+                    }
+                });
+                
+                const statusEl = document.getElementById('status');
+                statusEl.className = 'status success';
+                statusEl.textContent = `✅ Berhasil menghapus ${clearedCount} keys. Halaman akan refresh dalam 2 detik...`;
+                
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 2000);
+            } catch (error) {
+                const statusEl = document.getElementById('status');
+                statusEl.className = 'status error';
+                statusEl.textContent = `❌ Error: ${error.message}`;
+            }
+        }
+
+        function goBack() {
+            window.location.href = '/';
+        }
+
+        // Show current storage info on load
+        window.addEventListener('load', () => {
+            console.log('=== Panenku Storage Info ===');
+            KEYS_TO_CLEAR.forEach(key => {
+                const value = localStorage.getItem(key);
+                if (value) {
+                    console.log(`${key}:`, value.substring(0, 100) + '...');
+                } else {
+                    console.log(`${key}: (tidak ada)`);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Plus,
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { initialSellerProducts } from '@/data/sellerProductsStore';
 import type { SellerProductItem } from '@/data/sellerProductsStore';
+import { productService } from '@/services';
 import farmingBg from '@/assets/farming_bg.png';
 import kopiArabikaImg from '@/assets/kopi_arabika.jpg';
 
@@ -40,6 +41,44 @@ export const SellerMarketplacePage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'SEMUA' | 'PRE-ORDER' | 'READY STOCK' | 'DIARSIPKAN'>('SEMUA');
   const [searchQuery, setSearchQuery] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    productService.fetchFromSupabase().then((dbProducts) => {
+      if (dbProducts && dbProducts.length > 0) {
+        setProducts((prev) => {
+          const prevIds = new Set(prev.map((p) => p.id));
+          const newFromDb: SellerProductItem[] = dbProducts
+            .filter((p) => !prevIds.has(p.id))
+            .map((p) => ({
+              id: p.id,
+              name: p.name,
+              type: p.type === 'preorder' ? 'preorder' : 'ready',
+              category: p.category,
+              categoryBadge: p.category.toUpperCase().includes('PADI')
+                ? 'PADI'
+                : p.category.toUpperCase().includes('KOPI')
+                ? 'KOPI'
+                : p.category.toUpperCase().includes('SAYUR')
+                ? 'SAYUR'
+                : 'LAINNYA',
+              cultivation: (p.cultivation || 'KONVENSIONAL').toUpperCase(),
+              pricePerUnit: p.pricePerUnit,
+              unit: p.unit || 'kg',
+              stock: p.stock,
+              harvestStatus: p.harvestDate || undefined,
+              image: p.image || kopiArabikaImg,
+              description: p.description || '',
+            }));
+          if (newFromDb.length > 0) {
+            const merged = [...newFromDb, ...prev];
+            localStorage.setItem('panenku_seller_products', JSON.stringify(merged));
+            return merged;
+          }
+          return prev;
+        });
+      }
+    });
+  }, []);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);

@@ -13,12 +13,13 @@ import {
   Wallet,
 } from 'lucide-react';
 import { cartService } from '@/services/CartService';
-import { orderService, buyerDashboardService } from '@/services';
+import { orderService, buyerDashboardService, authService } from '@/services';
 import type { CartItem, Order, BuyerTransaction } from '@/types';
 import cabaiBusukImg from '@/assets/cabai_busuk.jpg';
 
 export const CheckoutPage: React.FC = () => {
   const location = useLocation();
+  const currentUser = authService.currentUser;
 
   // Get data passed from CartPage or fallback to current cart
   const state = location.state as {
@@ -37,7 +38,7 @@ export const CheckoutPage: React.FC = () => {
   const [items] = useState<CartItem[]>(initialItems);
   const [shippingMethod, setShippingMethod] = useState<'reguler' | 'dingin' | 'ekspres'>('reguler');
   const [paymentMethod, setPaymentMethod] = useState<'qris' | 'transfer' | 'escrow'>('qris');
-  const [recipientName, setRecipientName] = useState('Muhammad Fazel');
+  const [recipientName, setRecipientName] = useState(currentUser?.name || 'Muhammad Fazel');
   const [phoneNumber, setPhoneNumber] = useState('081269001234');
   const [address, setAddress] = useState('Jl. Teuku Nyak Arief No. 45, Syiah Kuala');
   const [city, setCity] = useState('Banda Aceh, Aceh');
@@ -74,7 +75,7 @@ export const CheckoutPage: React.FC = () => {
       const orderCode = 'ORD-' + Math.floor(1000 + Math.random() * 9000);
       const newOrder: Order = {
         id: orderCode,
-        buyerId: 'user-1',
+        buyerId: currentUser?.id || 'user-1',
         buyerName: recipientName,
         items,
         total,

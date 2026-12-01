@@ -3,98 +3,11 @@ import { Search, Filter, Eye, ChevronDown } from 'lucide-react';
 import { OrderDetailModal } from './OrderDetailModal';
 import type { SellerOrder } from './OrderDetailModal';
 
-export const initialOrders: SellerOrder[] = [
-  {
-    id: 'SES-325-3967',
-    buyer: 'fazel (-)',
-    product: 'Konsultasi: Muhammad Fazel Mawla',
-    qty: '1',
-    total: 'Rp75.000',
-    status: 'PAID',
-    category: 'Konsultasi',
-  },
-  {
-    id: 'ORD-5127',
-    buyer: 'Muhammad Fazel Mawla (085211636085)',
-    product: 'Sekam Padi',
-    qty: '1 kg',
-    total: 'Rp19.500',
-    status: 'SELESAI',
-    category: 'Limbah',
-  },
-  {
-    id: 'ORD-11813',
-    buyer: 'Muhammad Fazel Mawla (085211636085)',
-    product: 'Sekam Padi',
-    qty: '1 kg',
-    total: 'Rp19.500',
-    status: 'SELESAI',
-    category: 'Limbah',
-  },
-  {
-    id: 'ORD-11793',
-    buyer: 'Muhammad Fazel Mawla (085211636085)',
-    product: 'Sekam Padi',
-    qty: '1 kg',
-    total: 'Rp19.500',
-    status: 'SELESAI',
-    category: 'Limbah',
-  },
-  {
-    id: 'ORD-10187-2',
-    buyer: 'Muhammad Fazel Mawla (085211636085)',
-    product: 'Sekam Padi',
-    qty: '2 kg',
-    total: 'Rp3.000',
-    status: 'SELESAI',
-    category: 'Limbah',
-  },
-  {
-    id: 'ORD-7087-1',
-    buyer: 'Muhammad Fazel Mawla (085211636085)',
-    product: 'Bawang Merah',
-    qty: '1 kg',
-    total: 'Rp40.000',
-    status: 'MENUNGGU',
-    category: 'Hasil Panen',
-  },
-  {
-    id: 'ORD-11756',
-    buyer: 'Ibrahim Zarqa Islamy (082260467373)',
-    product: 'Bawang Merah',
-    qty: '1 kg',
-    total: 'Rp34.000',
-    status: 'MENUNGGU',
-    category: 'Hasil Panen',
-  },
-  {
-    id: 'ORD-8049',
-    buyer: 'muhammad (081233834838)',
-    product: 'Bawang Merah',
-    qty: '1 kg',
-    total: 'Rp37.000',
-    status: 'DIBAYAR',
-    category: 'Hasil Panen',
-  },
-  {
-    id: 'ORD-6163',
-    buyer: 'fazel (5423)',
-    product: 'Bawang Merah',
-    qty: '1 kg',
-    total: 'Rp40.000',
-    status: 'SELESAI',
-    category: 'Hasil Panen',
-  },
-  {
-    id: 'ORD-6763',
-    buyer: 'fazel (085211636085)',
-    product: 'Bawang Merah',
-    qty: '1 kg',
-    total: 'Rp40.000',
-    status: 'DITERIMA',
-    category: 'Hasil Panen',
-  },
-];
+// ==============================================================================
+// DATA DUMMY TELAH DIHAPUS - Orders sekarang dari Supabase
+// ==============================================================================
+
+export const initialOrders: SellerOrder[] = [];
 
 export const RecentOrdersTable: React.FC = () => {
   const [orders, setOrders] = useState<SellerOrder[]>(initialOrders);

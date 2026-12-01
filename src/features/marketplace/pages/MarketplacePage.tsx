@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { productService } from '@/services';
 import type { Product } from '@/types';
@@ -15,15 +15,22 @@ export const MarketplacePage: React.FC = () => {
     origin: 'all',
     sortBy: undefined,
   });
+  const [dataVersion, setDataVersion] = useState(0);
+
+  useEffect(() => {
+    productService.fetchFromSupabase().then(() => {
+      setDataVersion((v) => v + 1);
+    });
+  }, []);
 
   // Load all products and origins using the OOP ProductService
-  const allProducts = useMemo(() => productService.getAll(), []);
-  const availableOrigins = useMemo(() => productService.getUniqueOrigins(), []);
+  const allProducts = useMemo(() => productService.getAll(), [dataVersion]);
+  const availableOrigins = useMemo(() => productService.getUniqueOrigins(), [dataVersion]);
 
   // Filter products using ProductService.filter()
   const filteredProducts = useMemo(() => {
     return productService.filter(filterCriteria);
-  }, [filterCriteria]);
+  }, [filterCriteria, dataVersion]);
 
   const handleProductClick = (product: Product) => {
     navigate(`/pembeli/produk/${product.id}`);

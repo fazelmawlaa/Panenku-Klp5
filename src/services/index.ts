@@ -7,10 +7,13 @@ import { authService, AuthService } from './AuthService';
 import { cartService, CartService } from './CartService';
 import { aiService, AIService } from './AIService';
 
-export const productService = new ProductService(mockProducts);
+export const productService = new ProductService([]);
 export const orderService = new OrderService();
-export const mentorService = new MentorService(mockMentors);
-export const buyerDashboardService = new BuyerDashboardService(mockBuyerStats, mockBuyerTransactions);
+export const mentorService = new MentorService([]);
+export const buyerDashboardService = new BuyerDashboardService(
+  { pesananAktif: 0, pesananSedangPanen: 0, penghematan: 0, petaniFavorit: 0, totalTransaksi: 0 },
+  []
+);
 
 export {
   ProductService,

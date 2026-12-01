@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { Plus, Search, Tag, Edit3, Trash2, ArrowUpRight, CheckCircle2 } from 'lucide-react';
-import { mockProducts } from '@/data/mockData';
 
 export const SellerProductsPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Semua');
 
   const categories = ['Semua', 'Hasil Panen', 'Limbah Pertanian', 'Pre-Order'];
+  
+  // Gunakan produk dari database/localStorage, bukan mockProducts
+  const mockProducts: any[] = [];
 
   return (
     <div className="space-y-6">

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { productService } from '@/services';
 import { ProductDetailInfo } from '../components/ProductDetailInfo';
@@ -8,6 +8,13 @@ import { ChevronRight } from 'lucide-react';
 
 export const ProductDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const [dataVersion, setDataVersion] = useState(0);
+
+  useEffect(() => {
+    productService.fetchFromSupabase().then(() => {
+      setDataVersion((v) => v + 1);
+    });
+  }, [id]);
 
   // Fetch product by ID or default to '2' (Cabe Calang) to match mockup preview
   const product = useMemo(() => {
@@ -17,7 +24,7 @@ export const ProductDetailPage: React.FC = () => {
     }
     // Fallback to Cabe Calang (id '2')
     return productService.getById('2') || productService.getAll()[0];
-  }, [id]);
+  }, [id, dataVersion]);
 
   if (!product) {
     return (

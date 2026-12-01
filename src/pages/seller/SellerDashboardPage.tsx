@@ -42,8 +42,8 @@ export const SellerDashboardPage: React.FC = () => {
         <StatCard
           icon={Package}
           label="PESANAN AKTIF"
-          value="5"
-          badgeText="+5"
+          value="0"
+          badgeText="+0"
           iconBgClass="bg-[#eaf5ed]"
           iconColorClass="text-[#006738]"
           badgeColorClass="bg-[#eaf5ed] text-[#006738]"
@@ -52,8 +52,8 @@ export const SellerDashboardPage: React.FC = () => {
         <StatCard
           icon={Wallet}
           label="TOTAL PENDAPATAN"
-          value="Rp327.500"
-          badgeText="+100%"
+          value="Rp0"
+          badgeText="+0%"
           iconBgClass="bg-[#eaf5ed]"
           iconColorClass="text-[#006738]"
           badgeColorClass="bg-[#eaf5ed] text-[#006738]"
@@ -62,8 +62,8 @@ export const SellerDashboardPage: React.FC = () => {
         <StatCard
           icon={Sprout}
           label="PESANAN SELESAI"
-          value="5"
-          badgeText="+5"
+          value="0"
+          badgeText="+0"
           iconBgClass="bg-[#eaf5ed]"
           iconColorClass="text-[#006738]"
           badgeColorClass="bg-[#eaf5ed] text-[#006738]"
@@ -72,7 +72,7 @@ export const SellerDashboardPage: React.FC = () => {
         <StatCard
           icon={Calendar}
           label="ESTIMASI PANEN"
-          value="500 kg"
+          value="0 kg"
           badgeText="-"
           iconBgClass="bg-[#eaf5ed]"
           iconColorClass="text-[#006738]"

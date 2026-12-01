@@ -17,13 +17,14 @@ export interface Product {
   category: string;
   origin: string;
   sellerName: string;
+  sellerId?: string;
   pricePerUnit: number;
-  unit: 'kg' | 'pcs';
+  unit: string;
   stock: number;
   maxStock?: number;
   rating?: number;
   harvestDate?: string;
-  cultivation?: 'Organik' | 'Konvensional';
+  cultivation?: string;
   image: string;
   description?: string;
   aiSuggestedPrice?: number;
@@ -62,6 +63,7 @@ export interface Order {
   status: OrderStatus;
   createdAt: string;
   updatedAt: string;
+  notes?: string;
 }
 
 export interface User {

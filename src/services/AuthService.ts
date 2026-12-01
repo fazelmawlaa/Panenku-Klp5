@@ -1,5 +1,4 @@
 import type { User } from '@/types';
-import { mockUsers } from '@/data/mockData';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 
 const USERS_STORAGE_KEY = 'panenku_users';
@@ -30,9 +29,8 @@ export class AuthService {
     } catch (e) {
       console.error('Failed to parse users from localStorage', e);
     }
-    // Default to mock users
-    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(mockUsers));
-    return mockUsers;
+    // Return empty array - data sekarang dari Supabase
+    return [];
   }
 
   public getUsers(): User[] {
@@ -49,6 +47,10 @@ export class AuthService {
       console.error('Failed to parse current user from localStorage', e);
     }
     return null;
+  }
+
+  public get currentUser(): User | null {
+    return this.getCurrentUser();
   }
 
   public async login(email: string, password?: string): Promise<AuthResult> {

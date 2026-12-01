@@ -11,26 +11,17 @@ import {
 
 interface ChartDataPoint {
   day: string;
-  value: number; // in million rupiah (e.g. 0.11 = Rp 110.000)
+  value: number;
   revenueFormatted: string;
 }
 
-const weeklyData: ChartDataPoint[] = [
-  { day: 'Sen', value: 0.11, revenueFormatted: 'Rp110.000' },
-  { day: 'Sel', value: 0.065, revenueFormatted: 'Rp65.000' },
-  { day: 'Rab', value: 0.06, revenueFormatted: 'Rp60.000' },
-  { day: 'Kam', value: 0.025, revenueFormatted: 'Rp25.000' },
-  { day: 'Jum', value: 0.015, revenueFormatted: 'Rp15.000' },
-  { day: 'Sab', value: 0.038, revenueFormatted: 'Rp38.000' },
-  { day: 'Min', value: 0.033, revenueFormatted: 'Rp33.000' },
-];
+// ==============================================================================
+// DATA DUMMY TELAH DIHAPUS - Chart sekarang kosong untuk user baru
+// ==============================================================================
 
-const monthlyData: ChartDataPoint[] = [
-  { day: 'Mgg 1', value: 0.28, revenueFormatted: 'Rp280.000' },
-  { day: 'Mgg 2', value: 0.34, revenueFormatted: 'Rp340.000' },
-  { day: 'Mgg 3', value: 0.327, revenueFormatted: 'Rp327.500' },
-  { day: 'Mgg 4', value: 0.41, revenueFormatted: 'Rp410.000' },
-];
+const weeklyData: ChartDataPoint[] = [];
+
+const monthlyData: ChartDataPoint[] = [];
 
 export const SalesAnalyticsChart: React.FC = () => {
   const [period, setPeriod] = useState<'mingguan' | 'bulanan'>('mingguan');
@@ -156,7 +147,7 @@ export const SalesAnalyticsChart: React.FC = () => {
       {/* Mini summary footer */}
       <div className="pt-3 border-t border-[#f1f3f1] flex items-center justify-between text-xs text-gray-500">
         <span>Rata-rata pendapatan harian</span>
-        <span className="font-bold text-[#006738]">Rp46.785 / hari</span>
+        <span className="font-bold text-[#006738]">Rp0 / hari</span>
       </div>
     </div>
   );

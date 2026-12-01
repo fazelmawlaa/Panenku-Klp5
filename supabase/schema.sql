@@ -218,41 +218,81 @@ ALTER TABLE public.market_benchmarks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.ai_chat_logs ENABLE ROW LEVEL SECURITY;
 
 -- Policy Profiles (Read all, update/insert own)
+DROP POLICY IF EXISTS "Public profiles are viewable by everyone" ON public.profiles;
 CREATE POLICY "Public profiles are viewable by everyone" ON public.profiles FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Users can insert their own profile" ON public.profiles;
 CREATE POLICY "Users can insert their own profile" ON public.profiles FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Users can update own profile" ON public.profiles;
 CREATE POLICY "Users can update own profile" ON public.profiles FOR UPDATE USING (true);
 
 -- Policy Products (Everyone can view, authenticated can insert/update)
+DROP POLICY IF EXISTS "Products are viewable by everyone" ON public.products;
 CREATE POLICY "Products are viewable by everyone" ON public.products FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Anyone can add products" ON public.products;
 CREATE POLICY "Anyone can add products" ON public.products FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Anyone can update products" ON public.products;
 CREATE POLICY "Anyone can update products" ON public.products FOR UPDATE USING (true);
+
+DROP POLICY IF EXISTS "Anyone can delete products" ON public.products;
 CREATE POLICY "Anyone can delete products" ON public.products FOR DELETE USING (true);
 
 -- Policy Cart Items (Full access for cart owner)
+DROP POLICY IF EXISTS "Cart items are selectable" ON public.cart_items;
 CREATE POLICY "Cart items are selectable" ON public.cart_items FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Cart items are insertable" ON public.cart_items;
 CREATE POLICY "Cart items are insertable" ON public.cart_items FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Cart items are updatable" ON public.cart_items;
 CREATE POLICY "Cart items are updatable" ON public.cart_items FOR UPDATE USING (true);
+
+DROP POLICY IF EXISTS "Cart items are deletable" ON public.cart_items;
 CREATE POLICY "Cart items are deletable" ON public.cart_items FOR DELETE USING (true);
 
 -- Policy Orders & Items
+DROP POLICY IF EXISTS "Orders are viewable" ON public.orders;
 CREATE POLICY "Orders are viewable" ON public.orders FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Orders can be created" ON public.orders;
 CREATE POLICY "Orders can be created" ON public.orders FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Orders can be updated" ON public.orders;
 CREATE POLICY "Orders can be updated" ON public.orders FOR UPDATE USING (true);
 
+DROP POLICY IF EXISTS "Order items are viewable" ON public.order_items;
 CREATE POLICY "Order items are viewable" ON public.order_items FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Order items can be created" ON public.order_items;
 CREATE POLICY "Order items can be created" ON public.order_items FOR INSERT WITH CHECK (true);
 
 -- Policy Mentors & Chat
+DROP POLICY IF EXISTS "Mentors are viewable by everyone" ON public.mentors;
 CREATE POLICY "Mentors are viewable by everyone" ON public.mentors FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Chat sessions are viewable" ON public.chat_sessions;
 CREATE POLICY "Chat sessions are viewable" ON public.chat_sessions FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Chat sessions can be created" ON public.chat_sessions;
 CREATE POLICY "Chat sessions can be created" ON public.chat_sessions FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Chat sessions can be updated" ON public.chat_sessions;
 CREATE POLICY "Chat sessions can be updated" ON public.chat_sessions FOR UPDATE USING (true);
 
+DROP POLICY IF EXISTS "Chat messages are viewable" ON public.chat_messages;
 CREATE POLICY "Chat messages are viewable" ON public.chat_messages FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Chat messages can be created" ON public.chat_messages;
 CREATE POLICY "Chat messages can be created" ON public.chat_messages FOR INSERT WITH CHECK (true);
 
 -- Policy AI & Benchmarks
+DROP POLICY IF EXISTS "Market benchmarks viewable by everyone" ON public.market_benchmarks;
 CREATE POLICY "Market benchmarks viewable by everyone" ON public.market_benchmarks FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "AI chat logs viewable and creatable" ON public.ai_chat_logs;
 CREATE POLICY "AI chat logs viewable and creatable" ON public.ai_chat_logs FOR ALL USING (true);
 
 -- ------------------------------------------------------------------------------

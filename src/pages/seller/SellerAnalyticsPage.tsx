@@ -25,22 +25,15 @@ import {
 } from 'lucide-react';
 import farmingBg from '@/assets/farming_bg.png';
 
+// ==============================================================================
+// DATA DUMMY TELAH DIHAPUS - Analytics sekarang kosong untuk user baru
+// ==============================================================================
+
 // Monthly cash flow data
-const cashFlowData = [
-  { month: 'Jan', revenue: 12.0, expense: 4.0, revenueRp: 'Rp12.000.000', expenseRp: 'Rp4.000.000' },
-  { month: 'Feb', revenue: 14.5, expense: 4.5, revenueRp: 'Rp14.500.000', expenseRp: 'Rp4.500.000' },
-  { month: 'Mar', revenue: 16.0, expense: 5.0, revenueRp: 'Rp16.000.000', expenseRp: 'Rp5.000.000' },
-  { month: 'Apr', revenue: 18.5, expense: 5.5, revenueRp: 'Rp18.500.000', expenseRp: 'Rp5.500.000' },
-  { month: 'Mei', revenue: 22.0, expense: 6.0, revenueRp: 'Rp22.000.000', expenseRp: 'Rp6.000.000' },
-  { month: 'Jun', revenue: 24.8, expense: 6.5, revenueRp: 'Rp24.800.000', expenseRp: 'Rp6.500.000' },
-];
+const cashFlowData: any[] = [];
 
 // Revenue composition donut data
-const compositionData = [
-  { name: 'Hasil Panen (Pre-Order)', value: 55, color: '#006738' },
-  { name: 'Hasil Panen (Ready Stock)', value: 32, color: '#eab308' },
-  { name: 'Limbah Organik', value: 13, color: '#6c5344' },
-];
+const compositionData: any[] = [];
 
 // Bookkeeping ledger table history
 interface LedgerItem {
@@ -52,56 +45,7 @@ interface LedgerItem {
   profitRatio: string;
 }
 
-const ledgerHistory: LedgerItem[] = [
-  {
-    id: 'l-jun-26',
-    month: 'Jun 2026',
-    grossRevenue: 'Rp24.800.000',
-    expenses: 'Rp6.500.000',
-    netProfit: 'Rp18.300.000',
-    profitRatio: '74% Laba',
-  },
-  {
-    id: 'l-mei-26',
-    month: 'Mei 2026',
-    grossRevenue: 'Rp22.000.000',
-    expenses: 'Rp6.000.000',
-    netProfit: 'Rp16.000.000',
-    profitRatio: '73% Laba',
-  },
-  {
-    id: 'l-apr-26',
-    month: 'Apr 2026',
-    grossRevenue: 'Rp18.500.000',
-    expenses: 'Rp5.500.000',
-    netProfit: 'Rp13.000.000',
-    profitRatio: '70% Laba',
-  },
-  {
-    id: 'l-mar-26',
-    month: 'Mar 2026',
-    grossRevenue: 'Rp16.000.000',
-    expenses: 'Rp5.000.000',
-    netProfit: 'Rp11.000.000',
-    profitRatio: '69% Laba',
-  },
-  {
-    id: 'l-feb-26',
-    month: 'Feb 2026',
-    grossRevenue: 'Rp14.500.000',
-    expenses: 'Rp4.500.000',
-    netProfit: 'Rp10.000.000',
-    profitRatio: '69% Laba',
-  },
-  {
-    id: 'l-jan-26',
-    month: 'Jan 2026',
-    grossRevenue: 'Rp12.000.000',
-    expenses: 'Rp4.000.000',
-    netProfit: 'Rp8.000.000',
-    profitRatio: '67% Laba',
-  },
-];
+const ledgerHistory: LedgerItem[] = [];
 
 export const SellerAnalyticsPage: React.FC = () => {
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
@@ -183,9 +127,9 @@ export const SellerAnalyticsPage: React.FC = () => {
               TOTAL PENDAPATAN
             </p>
             <p className="text-2xl sm:text-[26px] font-extrabold text-[#111827] mt-1 tracking-tight">
-              Rp24.800.000
+              Rp0
             </p>
-            <p className="text-xs text-gray-400 mt-1">+12.8% Bulan ini</p>
+            <p className="text-xs text-gray-400 mt-1">+0% Bulan ini</p>
           </div>
         </div>
 
@@ -205,9 +149,9 @@ export const SellerAnalyticsPage: React.FC = () => {
               LABA BERSIH
             </p>
             <p className="text-2xl sm:text-[26px] font-extrabold text-[#111827] mt-1 tracking-tight">
-              Rp18.300.000
+              Rp0
             </p>
-            <p className="text-xs text-gray-400 mt-1">Margin laba 73.7%</p>
+            <p className="text-xs text-gray-400 mt-1">Margin laba 0%</p>
           </div>
         </div>
 
@@ -219,7 +163,7 @@ export const SellerAnalyticsPage: React.FC = () => {
             </div>
             <div className="inline-flex items-center gap-0.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#eaf5ed] text-[#006738]">
               <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
-              <span>142</span>
+              <span>0</span>
             </div>
           </div>
           <div className="mt-4">
@@ -227,9 +171,9 @@ export const SellerAnalyticsPage: React.FC = () => {
               KOMODITAS TERLARIS
             </p>
             <p className="text-2xl sm:text-[26px] font-extrabold text-[#111827] mt-1 tracking-tight truncate">
-              Beras Pandan
+              -
             </p>
-            <p className="text-xs text-gray-400 mt-1">142 transaksi terkirim</p>
+            <p className="text-xs text-gray-400 mt-1">0 transaksi terkirim</p>
           </div>
         </div>
 
@@ -251,7 +195,7 @@ export const SellerAnalyticsPage: React.FC = () => {
               SALDO PENCAIRAN
             </p>
             <p className="text-2xl sm:text-[26px] font-extrabold text-[#111827] mt-1 tracking-tight">
-              Rp8.420.000
+              Rp0
             </p>
             <p className="text-xs text-emerald-600 font-semibold mt-1">Siap ditarik ke rekening</p>
           </div>
@@ -503,14 +447,14 @@ export const SellerAnalyticsPage: React.FC = () => {
             <div className="space-y-3 text-xs">
               <div className="p-3.5 rounded-2xl bg-[#fafcfa] border border-[#eaefea] space-y-1">
                 <span className="text-gray-400 block font-medium">Total Saldo Tersedia</span>
-                <span className="text-2xl font-black text-[#006738] block">Rp8.420.000</span>
+                <span className="text-2xl font-black text-[#006738] block">Rp0</span>
               </div>
 
               <div className="space-y-1.5 pt-1">
                 <label className="font-bold text-gray-700 block">Nominal Pencairan (Rp)</label>
                 <input
                   type="text"
-                  defaultValue="8.420.000"
+                  defaultValue="0"
                   className="w-full px-4 py-2.5 text-xs sm:text-sm bg-white border border-[#d6ddd6] rounded-xl text-gray-900 font-bold focus:outline-none focus:ring-2 focus:ring-[#006738]/20 focus:border-[#006738]"
                 />
               </div>
@@ -531,7 +475,7 @@ export const SellerAnalyticsPage: React.FC = () => {
               <button
                 onClick={() => {
                   setShowWithdrawModal(false);
-                  showToast('Permintaan pencairan Rp8.420.000 berhasil dikirim! Dana diproses dalam 1x24 jam.');
+                  showToast('Saldo tidak mencukupi untuk pencairan.');
                 }}
                 className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-[#006738] hover:bg-[#00502c] transition-colors"
               >
