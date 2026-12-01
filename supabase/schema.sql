@@ -119,6 +119,7 @@ CREATE INDEX IF NOT EXISTS idx_order_items_order ON public.order_items(order_id)
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.mentors (
     id TEXT PRIMARY KEY,
+    seller_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
     name TEXT NOT NULL,
     expertise TEXT NOT NULL,
     specializations TEXT[] DEFAULT '{}',
@@ -137,6 +138,11 @@ CREATE TABLE IF NOT EXISTS public.mentors (
     total_sessions INTEGER DEFAULT 0,
     status TEXT NOT NULL DEFAULT 'aktif' CHECK (status IN ('aktif', 'sibuk', 'offline')),
     bio TEXT,
+    available_days TEXT[] DEFAULT '{}',
+    start_time TEXT DEFAULT '09:00',
+    end_time TEXT DEFAULT '17:00',
+    payment_methods TEXT[] DEFAULT '{}',
+    payment_details JSONB DEFAULT '{}'::jsonb,
     created_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL
 );
 
@@ -148,7 +154,11 @@ CREATE TABLE IF NOT EXISTS public.chat_sessions (
     buyer_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
     buyer_name TEXT NOT NULL,
     topic TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'menunggu' CHECK (status IN ('aktif', 'selesai', 'menunggu')),
+    amount NUMERIC NOT NULL DEFAULT 0,
+    payment_method TEXT DEFAULT 'BCA',
+    duration_minutes INTEGER NOT NULL DEFAULT 60,
+    schedule_label TEXT DEFAULT 'Jadwal Fleksibel',
+    status TEXT NOT NULL DEFAULT 'menunggu' CHECK (status IN ('aktif', 'selesai', 'menunggu', 'ditolak')),
     is_paid BOOLEAN NOT NULL DEFAULT false,
     created_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL,
     updated_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL
@@ -272,6 +282,12 @@ CREATE POLICY "Order items can be created" ON public.order_items FOR INSERT WITH
 -- Policy Mentors & Chat
 DROP POLICY IF EXISTS "Mentors are viewable by everyone" ON public.mentors;
 CREATE POLICY "Mentors are viewable by everyone" ON public.mentors FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Mentors can be inserted" ON public.mentors;
+CREATE POLICY "Mentors can be inserted" ON public.mentors FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Mentors can be updated" ON public.mentors;
+CREATE POLICY "Mentors can be updated" ON public.mentors FOR UPDATE USING (true);
 
 DROP POLICY IF EXISTS "Chat sessions are viewable" ON public.chat_sessions;
 CREATE POLICY "Chat sessions are viewable" ON public.chat_sessions FOR SELECT USING (true);

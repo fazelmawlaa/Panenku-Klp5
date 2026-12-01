@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { CheckCircle2, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, X } from 'lucide-react';
 import { useMentorshipSettings } from '../hooks/useMentorshipSettings';
 import { useSessionRequests } from '../hooks/useSessionRequests';
 import { useChatSession } from '../hooks/useChatSession';
@@ -15,6 +15,7 @@ export const MentorshipContainer: React.FC = () => {
     settings,
     isSettingsOpen,
     toastMessage,
+    errorMessage,
     dismissToast,
     toggleActive,
     saveSettings,
@@ -70,6 +71,16 @@ export const MentorshipContainer: React.FC = () => {
           >
             <X className="h-3.5 w-3.5" />
           </button>
+        </div>
+      )}
+
+      {errorMessage && (
+        <div
+          role="alert"
+          className="flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{errorMessage}</span>
         </div>
       )}
 

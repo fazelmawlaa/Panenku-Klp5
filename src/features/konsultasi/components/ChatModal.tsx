@@ -81,22 +81,6 @@ export function ChatModal({ sessions, activeSessionId, onBack: _onBack, currentU
       setSessionList((prev) =>
         prev.map((s) => s.id === currentSessionId ? { ...s, lastMessage: newMsg } : s)
       );
-
-      // Simulate mentor reply after 1.5s
-      const mentorReply = `Terima kasih atas pertanyaan Anda! Saya akan bantu menjelaskan lebih lanjut tentang "${inputValue.trim()}".`;
-      setTimeout(() => {
-        if (!currentSession) return;
-        const reply = mentorService.sendMessage(
-          currentSessionId,
-          currentSession.mentorId,
-          currentSession.mentorName,
-          "mentor",
-          mentorReply
-        );
-        if (reply) {
-          setMessages((prev) => [...prev, reply]);
-        }
-      }, 1500);
     }
 
     setInputValue("");

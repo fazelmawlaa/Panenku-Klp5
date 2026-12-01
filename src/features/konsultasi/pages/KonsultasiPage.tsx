@@ -1,41 +1,111 @@
-import { useState, useMemo } from "react";
-import { ArrowLeft, Sparkles } from "lucide-react";
+import { useState, useMemo, useEffect, useCallback } from "react";
+import { ArrowLeft, Sparkles, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Mentor, ChatSession, MentorCategory } from "@/types";
-import { mentorService } from "@/services";
+import { authService, mentorService } from "@/services";
+import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { MentorCard } from "../components/MentorCard";
 import { ChatModal } from "../components/ChatModal";
 import { StartSessionModal } from "../components/StartSessionModal";
-import { Search } from "lucide-react";
 
 type View = "list" | "chat";
 
-const CURRENT_USER = { id: "user-1", name: "fazel", initial: "F" };
+const FALLBACK_BUYER_ID = "a0000000-0000-0000-0000-000000000002";
 
 export function KonsultasiPage() {
+  const currentUser = authService.getCurrentUser();
+  const buyerId = currentUser?.id || FALLBACK_BUYER_ID;
+  const buyerName = currentUser?.name || "Pembeli PANENKU";
+
   const [view, setView] = useState<View>("list");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<MentorCategory | "Semua">("Semua");
   const [selectedMentor, setSelectedMentor] = useState<Mentor | null>(null);
-  const [sessions, setSessions] = useState<ChatSession[]>(
-    mentorService.getSessionsByBuyer(CURRENT_USER.id)
-  );
+  const [mentors, setMentors] = useState<Mentor[]>(() => mentorService.getAll());
+  const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeChatSessionId, setActiveChatSessionId] = useState<string>("");
 
-  const categories = mentorService.getCategories();
+  const refreshConsultationData = useCallback(async () => {
+    const [loadedMentors, loadedSessions] = await Promise.all([
+      mentorService.fetchMentorsFromSupabase(),
+      mentorService.fetchSessionsByBuyerFromSupabase(buyerId),
+    ]);
+    setMentors([...loadedMentors]);
+    setSessions([...loadedSessions]);
+  }, [buyerId]);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const loadInitial = () => {
+      void Promise.all([
+        mentorService.fetchMentorsFromSupabase(),
+        mentorService.fetchSessionsByBuyerFromSupabase(buyerId),
+      ]).then(([loadedMentors, loadedSessions]) => {
+        if (!mounted) return;
+        setMentors([...loadedMentors]);
+        setSessions([...loadedSessions]);
+      });
+    };
+
+    loadInitial();
+
+    const handleLocalUpdate = () => {
+      void refreshConsultationData();
+    };
+    window.addEventListener("mentorship-updated", handleLocalUpdate);
+
+    if (!isSupabaseConfigured) {
+      return () => {
+        mounted = false;
+        window.removeEventListener("mentorship-updated", handleLocalUpdate);
+      };
+    }
+
+    const channel = supabase
+      .channel("buyer-mentors-sync")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "mentors" },
+        () => {
+          void refreshConsultationData();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      mounted = false;
+      window.removeEventListener("mentorship-updated", handleLocalUpdate);
+      supabase.removeChannel(channel);
+    };
+  }, [buyerId, refreshConsultationData]);
+
+  const categories = useMemo(() => {
+    const cats = new Set(mentors.map((m) => m.category));
+    return Array.from(cats);
+  }, [mentors]);
 
   const filteredMentors = useMemo(() => {
-    return mentorService.filter({
-      query: searchQuery,
-      category: selectedCategory,
+    return mentors.filter((mentor) => {
+      const matchQuery =
+        !searchQuery ||
+        mentor.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        mentor.expertise.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        mentor.specializations.some((s) =>
+          s.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+
+      const matchCategory =
+        selectedCategory === "Semua" || mentor.category === selectedCategory;
+
+      return matchQuery && matchCategory;
     });
-  }, [searchQuery, selectedCategory]);
+  }, [mentors, searchQuery, selectedCategory]);
 
   // Group mentors by category
   const mentorsByCategory = useMemo(() => {
     const groups: Record<string, Mentor[]> = {};
-    const filtered = filteredMentors;
-    for (const mentor of filtered) {
+    for (const mentor of filteredMentors) {
       if (!groups[mentor.category]) groups[mentor.category] = [];
       groups[mentor.category].push(mentor);
     }
@@ -50,8 +120,8 @@ export function KonsultasiPage() {
     if (!selectedMentor) return;
     const newSession = mentorService.startSession(
       selectedMentor,
-      CURRENT_USER.id,
-      CURRENT_USER.name,
+      buyerId,
+      buyerName,
       topic
     );
     setSessions((prev) => [newSession, ...prev]);
@@ -80,8 +150,8 @@ export function KonsultasiPage() {
           sessions={sessions}
           activeSessionId={activeChatSessionId}
           onBack={() => setView("list")}
-          currentUserId={CURRENT_USER.id}
-          currentUserName={CURRENT_USER.name}
+          currentUserId={buyerId}
+          currentUserName={buyerName}
         />
       </div>
     );

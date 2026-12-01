@@ -1,77 +1,74 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { mentorshipService } from '@/services';
 import type { MentorshipChatMessage, SessionRequest } from '@/types/mentorship';
 
-const AUTO_REPLIES = [
-  'Baik Pak Mentor, terima kasih arahannya! Untuk dosis pupuk kandang per lubangnya kira-kira berapa gram ya?',
-  'Siap, saya catat dulu ya Pak. Apakah penyemprotan sebaiknya dilakukan pagi atau sore hari?',
-  'Mengerti Pak, nanti akan saya coba terapkan di lahan minggu ini. Terima kasih banyak!',
-];
-
-export function useChatSession(onEndSession: (id: string) => void) {
+export function useChatSession(onEndSession: (id: string) => Promise<void>) {
   const [activeSession, setActiveSession] = useState<SessionRequest | null>(null);
   const [messages, setMessages] = useState<MentorshipChatMessage[]>([]);
   const [isConfirmingEnd, setIsConfirmingEnd] = useState<boolean>(false);
-  const replyTimerRef = useRef<number | null>(null);
-  const replyIndexRef = useRef<number>(0);
 
-  const clearReplyTimer = useCallback(() => {
-    if (replyTimerRef.current !== null) {
-      window.clearTimeout(replyTimerRef.current);
-      replyTimerRef.current = null;
-    }
+  const fetchMessages = useCallback(async (sessionId: string) => {
+    const loaded = await mentorshipService.getMessages(sessionId);
+    setMessages(loaded);
   }, []);
 
   useEffect(() => {
+    if (!activeSession || !isSupabaseConfigured) return;
+
+    const channel = supabase
+      .channel(`seller-chat-messages-${activeSession.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'chat_messages',
+          filter: `session_id=eq.${activeSession.id}`,
+        },
+        () => {
+          fetchMessages(activeSession.id);
+        }
+      )
+      .subscribe();
+
     return () => {
-      clearReplyTimer();
+      supabase.removeChannel(channel);
     };
-  }, [clearReplyTimer]);
+  }, [activeSession, fetchMessages]);
 
   const openChat = useCallback(
-    (session: SessionRequest) => {
-      clearReplyTimer();
+    async (session: SessionRequest) => {
       setActiveSession(session);
-      setMessages(mentorshipService.getMessages(session.id));
       setIsConfirmingEnd(false);
+      await fetchMessages(session.id);
     },
-    [clearReplyTimer]
+    [fetchMessages]
   );
 
   const closeChat = useCallback(() => {
-    clearReplyTimer();
     setActiveSession(null);
+    setMessages([]);
     setIsConfirmingEnd(false);
-  }, [clearReplyTimer]);
+  }, []);
 
   const sendMessage = useCallback(
-    (text: string) => {
+    async (text: string) => {
       const trimmed = text.trim();
       if (!trimmed || !activeSession) return;
 
-      const sent = mentorshipService.sendMessage(
+      const sent = await mentorshipService.sendMessage(
         activeSession.id,
         'penjual',
         'Anda (Mentor)',
         trimmed
       );
-      setMessages((prev) => [...prev, sent]);
-
-      clearReplyTimer();
-      const currentSession = activeSession;
-      replyTimerRef.current = window.setTimeout(() => {
-        const replyText = AUTO_REPLIES[replyIndexRef.current % AUTO_REPLIES.length];
-        replyIndexRef.current += 1;
-        const reply = mentorshipService.sendMessage(
-          currentSession.id,
-          'pembeli',
-          currentSession.buyerName,
-          replyText
-        );
-        setMessages((prev) => [...prev, reply]);
-      }, 1100);
+      setMessages((prev) => {
+        if (prev.some((item) => item.id === sent.id)) return prev;
+        return [...prev, sent];
+      });
     },
-    [activeSession, clearReplyTimer]
+    [activeSession]
   );
 
   const requestEndConfirmation = useCallback(() => {
@@ -82,13 +79,13 @@ export function useChatSession(onEndSession: (id: string) => void) {
     setIsConfirmingEnd(false);
   }, []);
 
-  const confirmEndSession = useCallback(() => {
+  const confirmEndSession = useCallback(async () => {
     if (!activeSession) return;
-    clearReplyTimer();
-    onEndSession(activeSession.id);
+    await onEndSession(activeSession.id);
     setActiveSession(null);
+    setMessages([]);
     setIsConfirmingEnd(false);
-  }, [activeSession, clearReplyTimer, onEndSession]);
+  }, [activeSession, onEndSession]);
 
   return {
     activeSession,
