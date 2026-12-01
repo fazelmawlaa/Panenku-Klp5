@@ -32,24 +32,36 @@
 
 ### Prerequisites
 
-- **Node.js** versi 20 atau lebih baru
+- **Node.js** versi 18 atau lebih baru
 - **npm** (sudah termasuk dalam Node.js)
+- **Git**
+
+### Quick Start untuk Kolaborator
+
+**📖 Untuk setup lengkap, baca:** [`SETUP_UNTUK_TEMAN.md`](./SETUP_UNTUK_TEMAN.md)
 
 ### Instalasi & Menjalankan Lokal
 
 ```bash
 # 1. Clone repository
-git clone <repository-url>
-cd panenku
+git clone https://github.com/fazelmawlaa/Panenku-Klp5.git
+cd Panenku-Klp5
 
 # 2. Install dependencies
 npm install
 
-# 3. Jalankan development server
+# 3. Setup environment variables
+cp .env.example .env
+# Edit .env dan isi dengan kredensial dari owner project
+# Atau hubungi Muhammad Fazel Mawla untuk mendapat akses database
+
+# 4. Jalankan development server
 npm run dev
 ```
 
 Aplikasi akan berjalan di → **`http://localhost:5173`**
+
+> ⚠️ **Penting:** File `.env` berisi kredensial database. Jangan commit file ini ke Git!
 
 ### Script yang Tersedia
 
@@ -99,13 +111,15 @@ docker push <username>/panenku:v1-UTS
 |---|---|
 | Framework | React 19 + Vite 8 |
 | Bahasa | TypeScript 6 |
+| Database | Supabase (PostgreSQL) |
 | Styling | Tailwind CSS 4 + shadcn/ui |
 | Routing | React Router v7 |
 | Form & Validasi | React Hook Form + Zod |
 | Grafik | Recharts |
 | Ikon | lucide-react |
+| AI | Google Gemini API |
 | Linter | oxlint |
-| State Persistence | `localStorage` (tanpa backend) |
+| State Persistence | `localStorage` + Supabase |
 
 ### Struktur Folder
 

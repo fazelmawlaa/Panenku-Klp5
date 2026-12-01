@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import type { ChatSession, ChatMessage } from "@/types";
 import { Send, Search } from "lucide-react";
 import { mentorService } from "@/services";
+import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 
 interface ChatModalProps {
   sessions: ChatSession[];
@@ -56,9 +57,65 @@ export function ChatModal({ sessions, activeSessionId, onBack: _onBack, currentU
 
   const currentSession = sessionList.find((s) => s.id === currentSessionId);
 
+  // Load messages when session changes
   useEffect(() => {
     const sess = sessionList.find((s) => s.id === currentSessionId);
     if (sess) setMessages([...sess.messages]);
+  }, [currentSessionId]);
+
+  // Real-time chat subscription
+  useEffect(() => {
+    if (!isSupabaseConfigured || !currentSessionId) return;
+
+    const channel = supabase
+      .channel(`chat-${currentSessionId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "chat_messages",
+          filter: `session_id=eq.${currentSessionId}`,
+        },
+        (payload) => {
+          const newMsg = payload.new as {
+            id: string;
+            session_id: string;
+            sender_id: string;
+            sender_name: string;
+            sender_role: 'pembeli' | 'mentor' | 'sistem';
+            content: string;
+            is_read: boolean;
+            created_at: string;
+          };
+
+          const chatMessage: ChatMessage = {
+            id: newMsg.id,
+            sessionId: newMsg.session_id,
+            senderId: newMsg.sender_id,
+            senderName: newMsg.sender_name,
+            senderRole: newMsg.sender_role === 'mentor' ? 'mentor' : 'pembeli',
+            content: newMsg.content,
+            timestamp: newMsg.created_at,
+            isRead: newMsg.is_read,
+          };
+
+          setMessages((prev) => {
+            // Avoid duplicates
+            if (prev.find(m => m.id === chatMessage.id)) return prev;
+            return [...prev, chatMessage];
+          });
+
+          setSessionList((prev) =>
+            prev.map((s) => s.id === currentSessionId ? { ...s, lastMessage: chatMessage } : s)
+          );
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [currentSessionId]);
 
   useEffect(() => {
