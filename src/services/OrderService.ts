@@ -36,11 +36,11 @@ export class OrderService {
     }
   }
 
-  async fetchFromSupabase(): Promise<Order[]> {
+  async fetchFromSupabase(sellerId?: string): Promise<Order[]> {
     if (!isSupabaseConfigured) return this.orders;
 
     try {
-      const { data, error } = await supabase
+      let query = supabase
         .from('orders')
         .select(`
           id,
@@ -48,6 +48,9 @@ export class OrderService {
           buyer_name,
           total,
           status,
+          shipping_address,
+          payment_method,
+          notes,
           created_at,
           updated_at,
           order_items (
@@ -55,6 +58,8 @@ export class OrderService {
             product_name,
             product_category,
             product_image,
+            product_type,
+            seller_id,
             seller_name,
             price_per_unit,
             qty,
@@ -63,36 +68,61 @@ export class OrderService {
         `)
         .order('created_at', { ascending: false });
 
+      const { data, error } = await query;
+
       if (error) {
         console.warn('Failed to load orders from Supabase:', error.message);
         return this.orders;
       }
 
       if (data && data.length > 0) {
-        this.orders = data.map((row: any) => ({
-          id: row.id,
-          buyerId: row.buyer_id || '',
-          buyerName: row.buyer_name || 'Pembeli',
-          total: Number(row.total || 0),
-          status: row.status as OrderStatus,
-          createdAt: row.created_at,
-          updatedAt: row.updated_at,
-          items: (row.order_items || []).map((item: any) => ({
-            qty: Number(item.qty || 1),
-            product: {
-              id: item.product_id,
-              name: item.product_name,
-              category: item.product_category || 'Umum',
-              type: 'ready',
-              origin: 'Indonesia',
-              sellerName: item.seller_name || 'Petani',
-              pricePerUnit: Number(item.price_per_unit || 0),
-              unit: (item.unit || 'kg') as 'kg' | 'pcs',
-              stock: 100,
-              image: item.product_image || '/images/default.jpg',
-            },
-          })),
-        }));
+        // Filter orders by seller if sellerId is provided
+        let filteredData = data;
+        if (sellerId) {
+          filteredData = data.filter((order: any) => 
+            order.order_items.some((item: any) => item.seller_id === sellerId)
+          );
+        }
+
+        this.orders = filteredData.map((row: any) => {
+          // Filter order items by seller if sellerId is provided
+          const items = sellerId 
+            ? row.order_items.filter((item: any) => item.seller_id === sellerId)
+            : row.order_items;
+
+          // Calculate total for this seller's items only
+          const sellerTotal = items.reduce((sum: number, item: any) => 
+            sum + (Number(item.price_per_unit || 0) * Number(item.qty || 1)), 0
+          );
+
+          return {
+            id: row.id,
+            buyerId: row.buyer_id || '',
+            buyerName: row.buyer_name || 'Pembeli',
+            total: sellerId ? sellerTotal : Number(row.total || 0),
+            status: row.status as OrderStatus,
+            shippingAddress: row.shipping_address || '',
+            paymentMethod: row.payment_method || '',
+            notes: row.notes || '',
+            createdAt: row.created_at,
+            updatedAt: row.updated_at,
+            items: items.map((item: any) => ({
+              qty: Number(item.qty || 1),
+              product: {
+                id: item.product_id,
+                name: item.product_name,
+                category: item.product_category || 'Umum',
+                type: (item.product_type || 'ready') as 'ready' | 'preorder' | 'limbah',
+                origin: 'Indonesia',
+                sellerName: item.seller_name || 'Petani',
+                pricePerUnit: Number(item.price_per_unit || 0),
+                unit: (item.unit || 'kg') as 'kg' | 'pcs',
+                stock: 100,
+                image: item.product_image || '/images/default.jpg',
+              },
+            })),
+          };
+        });
         this.saveOrders();
       }
     } catch (e) {
@@ -115,6 +145,9 @@ export class OrderService {
             buyer_name: order.buyerName,
             total: order.total,
             status: order.status,
+            shipping_address: order.shippingAddress || '',
+            payment_method: order.paymentMethod || '',
+            notes: order.notes || '',
             created_at: order.createdAt,
             updated_at: order.updatedAt,
           },
@@ -126,9 +159,11 @@ export class OrderService {
           const itemsPayload = order.items.map((item) => ({
             order_id: order.id,
             product_id: item.product.id,
+            seller_id: item.product.sellerId || null,
             product_name: item.product.name,
             product_category: item.product.category,
             product_image: item.product.image,
+            product_type: item.product.type || 'ready',
             seller_name: item.product.sellerName,
             price_per_unit: item.product.pricePerUnit,
             qty: item.qty,

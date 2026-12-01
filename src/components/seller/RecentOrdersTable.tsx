@@ -47,8 +47,8 @@ export const RecentOrdersTable: React.FC = () => {
       const currentUser = authService.getCurrentUser();
       if (!currentUser) return;
 
-      // Fetch fresh data from Supabase
-      await orderService.fetchFromSupabase();
+      // Fetch fresh data from Supabase for current seller only
+      await orderService.fetchFromSupabase(currentUser.id);
       const allOrders = orderService.getAll();
       
       // Group orders by ID to combine multiple products (sama seperti SellerOrdersPage)

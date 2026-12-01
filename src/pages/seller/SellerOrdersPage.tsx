@@ -18,7 +18,7 @@ import {
   Phone,
 } from 'lucide-react';
 import type { OrderStatus } from '@/types';
-import { orderService } from '@/services';
+import { orderService, authService } from '@/services';
 
 // ── Types & Mock Data ──────────────────────────────────────────────
 
@@ -433,6 +433,7 @@ const OrderDetailModal: React.FC<{
 // ── Main Page Component ───────────────────────────────────────────
 
 export const SellerOrdersPage: React.FC = () => {
+  const currentUser = authService.getCurrentUser();
   const [orders, setOrders] = useState<SellerOrder[]>(MOCK_ORDERS);
   const [filterStatus, setFilterStatus] = useState<OrderStatus | 'Semua'>('Semua');
   const [searchQuery, setSearchQuery] = useState('');
@@ -455,7 +456,8 @@ export const SellerOrdersPage: React.FC = () => {
   }, []);
 
   const loadOrders = () => {
-    orderService.fetchFromSupabase().then((dbOrders) => {
+    // Fetch orders for current seller only
+    orderService.fetchFromSupabase(currentUser?.id).then((dbOrders) => {
       if (dbOrders && dbOrders.length > 0) {
         // Group orders by ID to combine multiple products
         const groupedOrders = new Map<string, SellerOrder>();

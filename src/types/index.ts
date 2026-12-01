@@ -64,6 +64,8 @@ export interface Order {
   createdAt: string;
   updatedAt: string;
   notes?: string;
+  shippingAddress?: string;
+  paymentMethod?: string;
 }
 
 export interface User {

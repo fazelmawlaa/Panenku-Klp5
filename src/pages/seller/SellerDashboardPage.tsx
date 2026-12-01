@@ -22,7 +22,8 @@ export const SellerDashboardPage: React.FC = () => {
   // Load statistics from orders
   useEffect(() => {
     const loadStats = async () => {
-      await orderService.fetchFromSupabase();
+      // Fetch orders for current seller only
+      await orderService.fetchFromSupabase(currentUser?.id);
       const allOrders = orderService.getAll();
 
       // Calculate statistics
@@ -56,7 +57,7 @@ export const SellerDashboardPage: React.FC = () => {
     
     window.addEventListener('orders-updated', handleOrdersUpdate);
     return () => window.removeEventListener('orders-updated', handleOrdersUpdate);
-  }, []);
+  }, [currentUser]);
 
   return (
     <div className="space-y-6">
