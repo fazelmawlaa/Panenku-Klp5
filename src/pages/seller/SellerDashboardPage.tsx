@@ -1,11 +1,63 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Package, Wallet, Sprout, Calendar, TrendingUp } from 'lucide-react';
 import { StatCard } from '@/components/seller/StatCard';
 import { SalesAnalyticsChart } from '@/components/seller/SalesAnalyticsChart';
 import { HarvestCalendarCard } from '@/components/seller/HarvestCalendarCard';
 import { RecentOrdersTable } from '@/components/seller/RecentOrdersTable';
+import { authService, orderService } from '@/services';
 
 export const SellerDashboardPage: React.FC = () => {
+  const currentUser = authService.getCurrentUser();
+  const userName = currentUser?.name || 'Penjual';
+  const userInitial = userName.charAt(0).toUpperCase();
+
+  // Statistics state
+  const [stats, setStats] = useState({
+    activeOrders: 0,
+    totalRevenue: 0,
+    completedOrders: 0,
+    estimatedHarvest: 0,
+  });
+
+  // Load statistics from orders
+  useEffect(() => {
+    const loadStats = async () => {
+      await orderService.fetchFromSupabase();
+      const allOrders = orderService.getAll();
+
+      // Calculate statistics
+      const activeStatuses = ['Menunggu', 'Dibayar', 'Diproses', 'Sedang Panen', 'Pengiriman'];
+      const activeCount = allOrders.filter((o: any) => 
+        activeStatuses.includes(o.status)
+      ).length;
+
+      const completedCount = allOrders.filter((o: any) => 
+        o.status === 'Selesai'
+      ).length;
+
+      const totalRev = allOrders
+        .filter((o: any) => o.status === 'Selesai')
+        .reduce((sum: number, o: any) => sum + (o.total || 0), 0);
+
+      setStats({
+        activeOrders: activeCount,
+        totalRevenue: totalRev,
+        completedOrders: completedCount,
+        estimatedHarvest: 0, // TODO: Calculate from harvest schedule
+      });
+    };
+
+    loadStats();
+    
+    // Listen for order updates
+    const handleOrdersUpdate = () => {
+      loadStats();
+    };
+    
+    window.addEventListener('orders-updated', handleOrdersUpdate);
+    return () => window.removeEventListener('orders-updated', handleOrdersUpdate);
+  }, []);
+
   return (
     <div className="space-y-6">
       {/* Top Breadcrumb / Title */}
@@ -22,7 +74,7 @@ export const SellerDashboardPage: React.FC = () => {
             Selamat Datang Kembali,
           </p>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#111827] tracking-tight">
-            Muhammad Fazel Mawla
+            {userName}
           </h2>
           <p className="text-xs sm:text-sm text-[#4b5563] leading-relaxed pt-0.5">
             Kelola pasokan panen pre-order, catat sirkular limbah tani, dan pantau keuangan Anda secara transparan.
@@ -32,7 +84,7 @@ export const SellerDashboardPage: React.FC = () => {
         {/* User Initial Avatar on the Right */}
         <div className="shrink-0 self-end sm:self-center">
           <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#f3f6f3] border border-[#e2e8e2] text-[#111827] font-extrabold text-xl sm:text-2xl flex items-center justify-center shadow-xs">
-            M
+            {userInitial}
           </div>
         </div>
       </section>
@@ -42,7 +94,7 @@ export const SellerDashboardPage: React.FC = () => {
         <StatCard
           icon={Package}
           label="PESANAN AKTIF"
-          value="0"
+          value={stats.activeOrders.toString()}
           badgeText="+0"
           iconBgClass="bg-[#eaf5ed]"
           iconColorClass="text-[#006738]"
@@ -52,7 +104,7 @@ export const SellerDashboardPage: React.FC = () => {
         <StatCard
           icon={Wallet}
           label="TOTAL PENDAPATAN"
-          value="Rp0"
+          value={`Rp${new Intl.NumberFormat('id-ID').format(stats.totalRevenue)}`}
           badgeText="+0%"
           iconBgClass="bg-[#eaf5ed]"
           iconColorClass="text-[#006738]"
@@ -62,7 +114,7 @@ export const SellerDashboardPage: React.FC = () => {
         <StatCard
           icon={Sprout}
           label="PESANAN SELESAI"
-          value="0"
+          value={stats.completedOrders.toString()}
           badgeText="+0"
           iconBgClass="bg-[#eaf5ed]"
           iconColorClass="text-[#006738]"
@@ -72,7 +124,7 @@ export const SellerDashboardPage: React.FC = () => {
         <StatCard
           icon={Calendar}
           label="ESTIMASI PANEN"
-          value="0 kg"
+          value={`${stats.estimatedHarvest} kg`}
           badgeText="-"
           iconBgClass="bg-[#eaf5ed]"
           iconColorClass="text-[#006738]"

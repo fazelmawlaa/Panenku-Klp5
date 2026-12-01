@@ -1,7 +1,14 @@
 import React from 'react';
 import { User, Phone, MapPin, Mail, Award, Star, CheckCircle, ShieldCheck } from 'lucide-react';
+import { authService } from '@/services';
 
 export const SellerProfilePage: React.FC = () => {
+  const currentUser = authService.getCurrentUser();
+  const userName = currentUser?.name || 'Penjual';
+  const userInitial = userName.charAt(0).toUpperCase();
+  const userPhone = currentUser?.phone || '-';
+  const userLocation = currentUser?.location || 'Indonesia';
+
   return (
     <div className="space-y-6">
       <div>
@@ -16,12 +23,12 @@ export const SellerProfilePage: React.FC = () => {
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e8ece8] shadow-xs">
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
           <div className="w-20 h-20 rounded-full bg-[#e3eae3] border-2 border-[#006738] text-[#006738] font-black text-3xl flex items-center justify-center shrink-0">
-            M
+            {userInitial}
           </div>
           <div className="space-y-2 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-2xl font-extrabold text-gray-900">
-                Muhammad Fazel Mawla
+                {userName}
               </h2>
               <span className="inline-flex items-center gap-1 text-xs font-bold text-[#006738] bg-[#dcfce7] px-2.5 py-0.5 rounded-full">
                 <ShieldCheck className="w-3.5 h-3.5" />
@@ -34,11 +41,11 @@ export const SellerProfilePage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-4 text-xs text-gray-600 pt-1">
               <span className="flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5 text-gray-400" />
-                Banda Aceh, Aceh
+                {userLocation}
               </span>
               <span className="flex items-center gap-1">
                 <Phone className="w-3.5 h-3.5 text-gray-400" />
-                085211636085
+                {userPhone}
               </span>
               <span className="flex items-center gap-1 text-amber-600 font-bold">
                 <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />

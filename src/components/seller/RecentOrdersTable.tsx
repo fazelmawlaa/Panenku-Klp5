@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Search, Filter, Eye, ChevronDown } from 'lucide-react';
 import { OrderDetailModal } from './OrderDetailModal';
 import type { SellerOrder } from './OrderDetailModal';
+import { orderService, authService } from '@/services';
 
 // ==============================================================================
 // DATA DUMMY TELAH DIHAPUS - Orders sekarang dari Supabase
@@ -14,6 +15,93 @@ export const RecentOrdersTable: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
   const [selectedOrder, setSelectedOrder] = useState<SellerOrder | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  // Load orders from Supabase on mount AND when window gets focus
+  useEffect(() => {
+    loadOrders();
+    
+    // Reload when window gets focus (user switches back to tab)
+    const handleFocus = () => {
+      loadOrders();
+    };
+    
+    window.addEventListener('focus', handleFocus);
+    
+    // Also listen for custom order update events
+    const handleOrderUpdate = () => {
+      loadOrders();
+    };
+    
+    window.addEventListener('orders-updated', handleOrderUpdate);
+    
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      window.removeEventListener('orders-updated', handleOrderUpdate);
+    };
+  }, []);
+
+  const loadOrders = async () => {
+    setLoading(true);
+    try {
+      const currentUser = authService.getCurrentUser();
+      if (!currentUser) return;
+
+      // Fetch fresh data from Supabase
+      await orderService.fetchFromSupabase();
+      const allOrders = orderService.getAll();
+      
+      // Group orders by ID to combine multiple products (sama seperti SellerOrdersPage)
+      const groupedOrders = new Map<string, any>();
+      
+      for (const order of allOrders) {
+        if (!groupedOrders.has(order.id)) {
+          const allItems = order.items || [];
+          const products = allItems.map((item: any) => item.product.name).join(', ') || 'Produk';
+          const totalQty = allItems.reduce((sum: number, item: any) => sum + item.qty, 0);
+          const unit = allItems[0]?.product?.unit || 'kg';
+          
+          groupedOrders.set(order.id, {
+            id: order.id,
+            buyer: order.buyerName || 'Pembeli',
+            product: products,
+            productType: allItems[0]?.product?.type || 'ready',
+            qty: `${totalQty} ${unit}`,
+            total: `Rp${new Intl.NumberFormat('id-ID').format(order.total)}`,
+            status: mapOrderStatus(order.status),
+            date: new Date(order.createdAt).toLocaleDateString('id-ID', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric'
+            }),
+            notes: order.notes || '',
+            shippingAddress: 'Alamat pengiriman',
+            phone: '-',
+          });
+        }
+      }
+
+      setOrders(Array.from(groupedOrders.values()));
+    } catch (error) {
+      console.error('Failed to load orders:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const mapOrderStatus = (status: string): SellerOrder['status'] => {
+    const statusMap: Record<string, SellerOrder['status']> = {
+      'pending': 'MENUNGGU',
+      'paid': 'DIBAYAR',
+      'processing': 'DIBAYAR',
+      'shipped': 'MENGIRIM',
+      'harvesting': 'MENUNGGU PANEN',
+      'delivered': 'DITERIMA',
+      'completed': 'SELESAI',
+      'cancelled': 'MENUNGGU',
+    };
+    return statusMap[status.toLowerCase()] || 'MENUNGGU';
+  };
 
   const filteredOrders = orders.filter((order) => {
     const matchesSearch =
@@ -47,10 +135,22 @@ export const RecentOrdersTable: React.FC = () => {
             MENUNGGU
           </span>
         );
+      case 'MENUNGGU PANEN':
+        return (
+          <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold text-orange-700 bg-orange-50 border border-orange-200">
+            MENUNGGU PANEN
+          </span>
+        );
       case 'DIBAYAR':
         return (
           <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold text-teal-700 bg-teal-50 border border-teal-200">
             DIBAYAR
+          </span>
+        );
+      case 'MENGIRIM':
+        return (
+          <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200">
+            MENGIRIM
           </span>
         );
       case 'DITERIMA':
@@ -150,7 +250,16 @@ export const RecentOrdersTable: React.FC = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-[#f5f7f5]">
-            {filteredOrders.length > 0 ? (
+            {loading ? (
+              <tr>
+                <td colSpan={6} className="py-8 text-center text-gray-400">
+                  <div className="flex items-center justify-center gap-2">
+                    <div className="w-4 h-4 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
+                    Memuat pesanan...
+                  </div>
+                </td>
+              </tr>
+            ) : filteredOrders.length > 0 ? (
               filteredOrders.map((order) => (
                 <tr
                   key={order.id}
@@ -180,7 +289,9 @@ export const RecentOrdersTable: React.FC = () => {
             ) : (
               <tr>
                 <td colSpan={6} className="py-8 text-center text-gray-400">
-                  Tidak ada pesanan yang sesuai dengan filter.
+                  {searchTerm || filterStatus !== 'ALL' 
+                    ? 'Tidak ada pesanan yang sesuai dengan filter.'
+                    : 'Belum ada pesanan masuk. Pesanan akan muncul di sini setelah pembeli membeli produk Anda.'}
                 </td>
               </tr>
             )}
@@ -188,11 +299,11 @@ export const RecentOrdersTable: React.FC = () => {
         </table>
       </div>
 
-      {/* Detail Modal */}
+      {/* Detail Modal - Read-only, no status update */}
       <OrderDetailModal
         order={selectedOrder}
         onClose={() => setSelectedOrder(null)}
-        onUpdateStatus={handleUpdateStatus}
+        onUpdateStatus={undefined} // Disable status update from dashboard
       />
     </div>
   );

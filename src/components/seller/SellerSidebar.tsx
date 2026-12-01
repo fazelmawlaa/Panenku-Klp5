@@ -15,6 +15,7 @@ import {
   UserCheck
 } from 'lucide-react';
 import logoPanenku from '@/assets/logo_panenku.png';
+import { authService } from '@/services';
 
 interface SellerSidebarProps {
   onCloseMobile?: () => void;
@@ -23,6 +24,9 @@ interface SellerSidebarProps {
 export const SellerSidebar: React.FC<SellerSidebarProps> = ({ onCloseMobile }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const currentUser = authService.getCurrentUser();
+  const userName = currentUser?.name || 'Penjual';
+  const userInitial = userName.charAt(0).toUpperCase();
 
   const handleLogout = () => {
     navigate('/masuk');
@@ -184,13 +188,13 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ onCloseMobile }) =
       <div className="p-3 border-t border-[#edf1ed] bg-[#fafcfa]">
         <div className="flex items-center justify-between p-2 rounded-xl hover:bg-white border border-transparent hover:border-[#e3e8e3] transition-all">
           <div className="flex items-center gap-3 min-w-0">
-            {/* Avatar Letter M */}
+            {/* Avatar Letter */}
             <div className="w-9 h-9 rounded-full bg-[#e3eae3] text-[#006738] font-bold text-sm flex items-center justify-center shrink-0 border border-[#cdd9cd]">
-              M
+              {userInitial}
             </div>
             <div className="min-w-0">
               <p className="text-xs font-bold text-[#111827] truncate">
-                Muhammad Fazel Mawla
+                {userName}
               </p>
               <div className="flex items-center mt-0.5">
                 <span className="inline-block text-[10px] font-semibold text-[#006738] bg-[#dcfce7] px-2 py-0.5 rounded-full leading-none">

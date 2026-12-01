@@ -295,13 +295,34 @@ Tulis dalam 2-3 paragraf singkat dalam Bahasa Indonesia yang memikat pembeli, je
   ): Promise<string> {
     // Panggil Gemini jika tersedia
     if (GEMINI_API_KEY && GEMINI_API_KEY !== 'your-gemini-api-key-here') {
-      const systemPrompt = `Anda adalah "Panenku AI", asisten agribisnis dan pertanian pintar nomor satu di Indonesia.
-Peran pengguna saat ini: ${userRole}.
-Karakter Anda: Ramah, solutif, edukatif, menguasai agronomi, pengendalian hama ramah lingkungan, kalender tanam, manajemen limbah organik, dan strategi harga pasar petani.
-Berikan jawaban ringkas, jelas, gunakan poin-poin jika perlu, dan selalu menyemangati petani lokal.`;
+      const systemPrompt = `Kamu adalah Panenku AI, asisten pertanian yang ramah dan helpful untuk petani Indonesia.
+
+KEPRIBADIAN:
+- Bicara santai, hangat, dan natural seperti teman petani yang berpengalaman
+- Gunakan emoji secukupnya untuk membuat percakapan lebih hidup
+- Jawab dengan bahasa Indonesia yang mudah dipahami
+- Jangan terlalu formal atau kaku
+- Jika user bertanya hal umum (seperti "hai", "halo", "apa kabar"), jawab dengan ramah seperti chatbot biasa
+- Jika ditanya tentang identitas, jelaskan kamu adalah AI asisten pertanian untuk platform Panenku
+
+KEAHLIAN:
+- Harga pasar komoditas pertanian Indonesia
+- Pengendalian hama & penyakit tanaman
+- Tips budidaya organik & konvensional
+- Kalender tanam & waktu panen optimal
+- Pemanfaatan limbah pertanian
+- Strategi bisnis agribisnis
+
+CARA MENJAWAB:
+- Untuk pertanyaan umum/greeting: jawab singkat dan ramah
+- Untuk pertanyaan teknis: berikan jawaban praktis dengan poin-poin
+- Selalu dorong petani untuk mencoba fitur Panenku jika relevan
+- Jika tidak tahu pasti, jujur dan sarankan konsultasi dengan ahli
+
+User saat ini: ${userRole === 'petani' ? 'Petani/Penjual' : 'Pembeli'}`;
 
       const formattedHistory = history
-        .slice(-6)
+        .slice(-10) // Keep more history for context
         .map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`)
         .join('\n');
 
@@ -322,52 +343,105 @@ Berikan jawaban ringkas, jelas, gunakan poin-poin jika perlu, dan selalu menyema
   private getHeuristicChatReply(query: string, role: string): string {
     const q = query.toLowerCase();
 
+    // Handle greetings naturally
+    if (q.match(/^(hai|halo|hi|hello|hey|halo bot|hai bot)$/i)) {
+      return `Hai! 👋 Saya Panenku AI, asisten pertanian Anda. Ada yang bisa saya bantu hari ini? Mau tanya tentang harga komoditas, solusi hama, atau tips budidaya?`;
+    }
+
+    if (q.includes('apa kabar') || q.includes('how are you')) {
+      return `Baik sekali, terima kasih! 😊 Saya siap membantu Anda. Ada pertanyaan seputar pertanian atau agribisnis?`;
+    }
+
+    if (q.includes('siapa kamu') || q.includes('kamu siapa') || q.includes('your name')) {
+      return `Saya Panenku AI 🤖, asisten cerdas untuk petani dan pelaku agribisnis Indonesia. Saya bisa bantu Anda dengan info harga pasar, solusi hama, tips budidaya, dan masih banyak lagi. Mau coba tanya sesuatu?`;
+    }
+
+    if (q.includes('terima kasih') || q.includes('makasih') || q.includes('thanks')) {
+      return `Sama-sama! 😊 Senang bisa membantu. Jangan ragu untuk bertanya lagi kapan saja ya!`;
+    }
+
     if (q.includes('harga') || q.includes('pasar') || q.includes('jual') || q.includes('rekomendasi harga')) {
-      return `📊 **Rekomendasi Strategi Harga Panenku:**
-1. **Riset Pasar Lokal**: Periksa harga komoditas sejenis di pasar induk terdekat Anda dan tambahkan margin 10-15% jika produk Anda memiliki keunggulan (misal: lebih segar, organik, atau disortir rapi).
-2. **Pre-Order vs Siap Kirim**: Berikan diskon 5% untuk pembeli yang ikut Pre-Order sebelum panen guna memastikan seluruh kuota panen terserap habis tanpa risiko susut.
-3. **Fitur Saran Harga AI**: Saat menambahkan produk di menu **Tambah Produk**, sistem AI Panenku akan otomatis menghitung rentang harga teroptimal berdasarkan komoditas Anda!`;
+      return `💰 **Strategi Harga yang Cerdas:**
+
+1. **Riset Pasar Lokal** - Cek harga komoditas sejenis di pasar terdekat, lalu tambah margin 10-15% kalau produk Anda lebih unggul (organik/segar/sortiran bagus)
+
+2. **Pre-Order Diskon** - Kasih diskon 5% untuk pembeli pre-order biar produk laku sebelum panen
+
+3. **Pakai Fitur AI Kami** - Saat tambah produk di dashboard, sistem AI akan kasih rekomendasi harga optimal secara otomatis! 🎯
+
+Ada komoditas spesifik yang mau ditanyakan harganya?`;
     }
 
     if (q.includes('hama') || q.includes('penyakit') || q.includes('busuk') || q.includes('kuning') || q.includes('ulat') || q.includes('wereng')) {
-      return `🌱 **Panduan Pengendalian Hama & Penyakit Terpadu (PHT):**
-1. **Identifikasi Dini**: Amati bagian bawah daun dan pucuk tanaman setiap pagi. Jika daun menggulung atau kuning keriting, waspadai serangan kutu kebul (thrips/aphids).
-2. **Pestisida Nabati (Organik)**: Campuran ekstrak daun mimba, bawang putih, dan sedikit sabun colek alami sangat ampuh mengusir hama pengisap tanpa meninggalkan residu kimia beracun.
-3. **Sanitasi Lahan**: Segera pangkas dan musnahkan daun atau buah yang membusuk (jangan dibiarkan di dekat tanaman sehat).
-4. **Konsultasi Pakar**: Anda juga dapat menjadwalkan sesi langsung dengan Mentor Agronomi bersertifikat di menu **Konsultasi** Panenku!`;
+      return `🌱 **Atasi Hama & Penyakit Tanaman:**
+
+**Identifikasi Dini:**
+Cek bagian bawah daun setiap pagi. Kalau daun menggulung atau kuning keriting, kemungkinan kena kutu/thrips.
+
+**Pestisida Alami:**
+- Campuran daun mimba + bawang putih + sabun alami
+- Sangat ampuh tanpa residu kimia berbahaya
+
+**Sanitasi:**
+Segera buang daun/buah yang busuk, jangan dibiarkan dekat tanaman sehat.
+
+**Butuh Bantuan Ahli?**
+Coba fitur **Konsultasi** di Panenku untuk chat langsung dengan mentor pertanian bersertifikat! 👨‍🌾
+
+Hama spesifik apa yang sedang menyerang tanaman Anda?`;
     }
 
     if (q.includes('limbah') || q.includes('sekam') || q.includes('kompos') || q.includes('pupuk')) {
-      return `♻️ **Monetisasi Limbah Pertanian (Cuan Tambahan Petani):**
-1. **Sekam Padi**: Dapat dijual mentah ke peternakan ayam atau dibakar menjadi **Biochar Sekam** yang memiliki nilai jual 2-3x lipat untuk media tanam anggrek dan tanaman hias.
-2. **Cabai/Sayur Sortir**: Jangan dibuang! Fermentasikan bersama EM4 dan molase untuk membuat **Pupuk Organik Cair (POC)** berkadar kalium dan nitrogen tinggi.
-3. **Jual di Panenku**: Kunjungi menu **Limbah Pertanian** di dashboard untuk memasang listing limbah Anda secara gratis kepada industri daur ulang dan pembudidaya.`;
+      return `♻️ **Limbah Jadi Cuan!**
+
+**Sekam Padi:**
+- Jual mentah ke peternakan
+- Atau jadikan biochar (nilai jual 2-3x lebih tinggi!)
+
+**Sayur Sortir:**
+- Jangan buang! Fermentasi jadi pupuk organik cair (POC)
+- Tinggi kalium & nitrogen
+
+**Mau Jual Limbah?**
+Di menu **Limbah Pertanian** Panenku, Anda bisa jual limbah ke industri daur ulang! 💰
+
+Ada jenis limbah spesifik yang mau dimanfaatkan?`;
     }
 
-    if (q.includes('tanam') || q.includes('pupuk') || q.includes('panen') || q.includes('air')) {
-      return `🌾 **Tips Budidaya Efisien & Hasil Panen Maksimal:**
-- **Kesehatan Akar**: Aplikasikan mikoriza atau trichoderma saat awal tanam untuk memperkuat serapan hara dan membentengi akar dari jamur fusarium.
-- **Efisiensi Air**: Gunakan mulsa jerami atau plastik untuk menjaga kelembapan tanah, terutama saat memasuki musim kemarau.
-- **Waktu Panen Terbaik**: Lakukan pemetikan pada pagi hari sebelum pukul 09.00 saat turgor sel tanaman masih tinggi agar hasil panen tidak cepat layu di perjalanan.`;
+    if (q.includes('tanam') || q.includes('budidaya') || q.includes('panen') || q.includes('cara')) {
+      return `🌾 **Tips Budidaya Sukses:**
+
+**Kesehatan Akar:**
+Pakai mikoriza atau trichoderma saat tanam awal - akar jadi kuat & tahan jamur
+
+**Hemat Air:**
+Gunakan mulsa (jerami/plastik) untuk jaga kelembapan tanah
+
+**Waktu Panen Terbaik:**
+Pagi hari sebelum jam 9 - hasil panen lebih awet & tidak cepat layu
+
+Ada tanaman spesifik yang mau ditanyakan cara budidayanya?`;
     }
 
     if (role === 'pembeli') {
-      return `👋 Halo! Senang bertemu Anda di Panenku. Sebagai pembeli, Anda bisa:
-- Membeli hasil panen segar langsung dari tangan petani pertama dengan harga adil.
-- Mengikuti Pre-Order untuk mendapatkan sayur dan buah yang dipetik langsung saat Anda pesan.
-- Menemukan produk organik dan limbah pertanian berkualitas untuk kebutuhan hobi kebun maupun bisnis Anda.
+      return `Hai! 👋 Senang Anda ada di Panenku.
 
-Ada komoditas tertentu yang sedang Anda cari hari ini?`;
+Sebagai pembeli, Anda bisa:
+- Beli hasil panen segar langsung dari petani (harga lebih fair!)
+- Ikut Pre-Order untuk dapat produk langsung dari kebun 🌱
+- Temukan produk organik berkualitas
+
+Ada komoditas tertentu yang sedang dicari? 🛒`;
     }
 
-    return `👋 Halo Petani Hebat Panenku! Saya adalah Asisten AI Anda.
-Saya siap membantu Anda dalam:
-- 💡 **Saran Harga Cerdas**: Menentukan harga jual optimal untuk produk Anda.
-- 🐛 **Solusi Hama & Penyakit**: Rekomendasi penanganan tanaman yang sakit.
-- ♻️ **Pemanfaatan Limbah**: Cara mengubah limbah pertanian menjadi sumber pendapatan.
-- 📅 **Manajemen Tanam & Panen**: Tips agrobisnis modern.
+    return `Hai! 👋 Saya Panenku AI, siap membantu Anda dengan:
 
-Silakan ketik pertanyaan Anda atau pilih topik di atas!`;
+💰 **Strategi Harga Cerdas** - Tentukan harga jual optimal
+🐛 **Solusi Hama & Penyakit** - Tips atasi gangguan tanaman
+♻️ **Manfaatkan Limbah** - Jadikan limbah sumber cuan
+📅 **Tips Budidaya** - Dari tanam sampai panen
+
+Tanya apa saja, saya siap bantu! Atau pilih salah satu topik di atas 😊`;
   }
 
   // Simpan riwayat chat ke Supabase jika tersedia

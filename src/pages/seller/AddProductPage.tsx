@@ -60,6 +60,8 @@ export const AddProductPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const currentUser = authService.getCurrentUser();
+  const userName = currentUser?.name || 'Penjual';
 
   // Type carousel state
   const [typeIndex, setTypeIndex] = useState(0);
@@ -78,13 +80,13 @@ export const AddProductPage: React.FC = () => {
 
   // Payment methods state
   const [enableEwallet, setEnableEwallet] = useState(true);
-  const [ewalletValue, setEwalletValue] = useState('DANA - 08123456789 (a.n. Fazel)');
+  const [ewalletValue, setEwalletValue] = useState(`DANA - 08123456789 (a.n. ${userName})`);
 
   const [enableVA, setEnableVA] = useState(true);
   const [vaValue, setVaValue] = useState('Mandiri VA - 8961234567890');
 
   const [enableCard, setEnableCard] = useState(true);
-  const [cardValue, setCardValue] = useState('BCA - 1234567890 (a.n. Fazel)');
+  const [cardValue, setCardValue] = useState(`BCA - 1234567890 (a.n. ${userName})`);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
@@ -141,9 +143,9 @@ export const AddProductPage: React.FC = () => {
       setHarvestDate('');
       setDescription('');
       setImagePreview(null);
-      setEwalletValue('DANA - 08123456789 (a.n. Fazel)');
+      setEwalletValue(`DANA - 08123456789 (a.n. ${userName})`);
       setVaValue('Mandiri VA - 8961234567890');
-      setCardValue('BCA - 1234567890 (a.n. Fazel)');
+      setCardValue(`BCA - 1234567890 (a.n. ${userName})`);
     }
   };
 
@@ -214,7 +216,7 @@ export const AddProductPage: React.FC = () => {
         type: currentType.key === 'limbah' ? 'limbah' : currentType.key === 'preorder' ? 'preorder' : 'ready',
         category: newProduct.category,
         origin: 'Indonesia',
-        sellerName: currentUser?.name || 'Petani Fazel',
+        sellerName: currentUser?.name || 'Penjual',
         sellerId: currentUser?.id,
         pricePerUnit: cleanPrice,
         unit: cleanUnit,
@@ -422,7 +424,7 @@ export const AddProductPage: React.FC = () => {
             </div>
           </div>
 
-          {/* 4. Estimasi Stok Hasil Panen & Estimasi Masa Panen */}
+          {/* 4. Estimasi Stok Hasil Panen & Estimasi Masa Panen (hanya untuk Pre-Order) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-1.5">
               <label className="block text-xs font-bold text-gray-700">
@@ -437,19 +439,22 @@ export const AddProductPage: React.FC = () => {
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-gray-700">
-                Estimasi Masa Panen
-              </label>
-              <div className="relative">
-                <input
-                  type="date"
-                  value={harvestDate}
-                  onChange={(e) => setHarvestDate(e.target.value)}
-                  className="w-full px-4 py-2.5 text-xs sm:text-sm bg-white border border-[#d6ddd6] rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#006738]/20 focus:border-[#006738] transition-all"
-                />
+            {/* Estimasi Masa Panen - hanya untuk Pre-Order */}
+            {currentType.key === 'preorder' && (
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-gray-700">
+                  Estimasi Masa Panen
+                </label>
+                <div className="relative">
+                  <input
+                    type="date"
+                    value={harvestDate}
+                    onChange={(e) => setHarvestDate(e.target.value)}
+                    className="w-full px-4 py-2.5 text-xs sm:text-sm bg-white border border-[#d6ddd6] rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#006738]/20 focus:border-[#006738] transition-all"
+                  />
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* 5. Foto Produk (Upload Area Besar) */}
@@ -550,7 +555,7 @@ export const AddProductPage: React.FC = () => {
                   disabled={!enableEwallet}
                   value={ewalletValue}
                   onChange={(e) => setEwalletValue(e.target.value)}
-                  placeholder="Contoh: DANA - 08123456789 (a.n. Fazel)"
+                  placeholder={`Contoh: DANA - 08123456789 (a.n. ${userName})`}
                   className="w-full px-4 py-2 text-xs sm:text-sm bg-white border border-[#d6ddd6] rounded-xl text-gray-800 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#006738]/20 focus:border-[#006738]"
                 />
               </div>
@@ -592,7 +597,7 @@ export const AddProductPage: React.FC = () => {
                   disabled={!enableCard}
                   value={cardValue}
                   onChange={(e) => setCardValue(e.target.value)}
-                  placeholder="Contoh: BCA - 1234567890 (a.n. Fazel)"
+                  placeholder={`Contoh: BCA - 1234567890 (a.n. ${userName})`}
                   className="w-full px-4 py-2 text-xs sm:text-sm bg-white border border-[#d6ddd6] rounded-xl text-gray-800 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#006738]/20 focus:border-[#006738]"
                 />
               </div>

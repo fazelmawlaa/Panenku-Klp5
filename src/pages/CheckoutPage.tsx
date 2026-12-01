@@ -19,7 +19,7 @@ import cabaiBusukImg from '@/assets/cabai_busuk.jpg';
 
 export const CheckoutPage: React.FC = () => {
   const location = useLocation();
-  const currentUser = authService.currentUser;
+  const currentUser = authService.getCurrentUser();
 
   // Get data passed from CartPage or fallback to current cart
   const state = location.state as {
@@ -38,7 +38,7 @@ export const CheckoutPage: React.FC = () => {
   const [items] = useState<CartItem[]>(initialItems);
   const [shippingMethod, setShippingMethod] = useState<'reguler' | 'dingin' | 'ekspres'>('reguler');
   const [paymentMethod, setPaymentMethod] = useState<'qris' | 'transfer' | 'escrow'>('qris');
-  const [recipientName, setRecipientName] = useState(currentUser?.name || 'Muhammad Fazel');
+  const [recipientName, setRecipientName] = useState(currentUser?.name || 'Pembeli');
   const [phoneNumber, setPhoneNumber] = useState('081269001234');
   const [address, setAddress] = useState('Jl. Teuku Nyak Arief No. 45, Syiah Kuala');
   const [city, setCity] = useState('Banda Aceh, Aceh');
@@ -237,7 +237,7 @@ export const CheckoutPage: React.FC = () => {
                     required
                     value={recipientName}
                     onChange={(e) => setRecipientName(e.target.value)}
-                    placeholder="Contoh: Muhammad Fazel"
+                    placeholder={`Contoh: ${currentUser?.name || 'Pembeli'}`}
                     className="w-full bg-[#f8f9fa] border border-neutral-200 rounded-xl px-4 py-2.5 text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-[#007a3d] focus:bg-white transition"
                   />
                 </div>
