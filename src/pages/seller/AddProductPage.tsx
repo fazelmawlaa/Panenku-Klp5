@@ -400,27 +400,26 @@ export const AddProductPage: React.FC = () => {
               <label className="block text-xs font-bold text-gray-700">
                 Harga Satuan (Rp)
               </label>
-              <input
-                type="number"
-                placeholder="14500"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                className="w-full px-4 py-2.5 text-xs sm:text-sm bg-white border border-[#d6ddd6] rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#006738]/20 focus:border-[#006738] transition-all"
-              />
+              <div className="flex items-stretch gap-2">
+                <input
+                  type="number"
+                  placeholder="14500"
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                  className="flex-1 min-w-0 px-4 py-2.5 text-xs sm:text-sm bg-white border border-[#d6ddd6] rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#006738]/20 focus:border-[#006738] transition-all"
+                />
+                {/* AI Price Recommender - Inline */}
+                <AIPriceRecommender
+                  productName={name}
+                  category={category}
+                  type={currentType.key}
+                  cultivation={cultivation.toLowerCase().includes('organik') ? 'Organik' : 'Konvensional'}
+                  unit={unit.toLowerCase().includes('kilo') ? 'kg' : unit.toLowerCase().includes('ton') ? 'ton' : 'satuan'}
+                  currentPrice={parseInt(price.replace(/\D/g, '') || '0', 10)}
+                  onApplyPrice={(recPrice) => setPrice(String(recPrice))}
+                />
+              </div>
             </div>
-          </div>
-
-          {/* AI Price Recommender Widget */}
-          <div className="pt-1">
-            <AIPriceRecommender
-              productName={name}
-              category={category}
-              type={currentType.key}
-              cultivation={cultivation.toLowerCase().includes('organik') ? 'Organik' : 'Konvensional'}
-              unit={unit.toLowerCase().includes('kilo') ? 'kg' : unit.toLowerCase().includes('ton') ? 'ton' : 'satuan'}
-              currentPrice={parseInt(price.replace(/\D/g, '') || '0', 10)}
-              onApplyPrice={(recPrice) => setPrice(String(recPrice))}
-            />
           </div>
 
           {/* 4. Estimasi Stok Hasil Panen & Estimasi Masa Panen */}
