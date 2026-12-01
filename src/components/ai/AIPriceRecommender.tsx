@@ -3,10 +3,9 @@ import {
   Sparkles,
   TrendingUp,
   CheckCircle,
-  Lightbulb,
   ArrowRight,
   Loader2,
-  HelpCircle,
+  Zap,
 } from 'lucide-react';
 import { aiService } from '@/services/AIService';
 import type { AIPricingAdvice } from '@/types';
@@ -65,7 +64,7 @@ export const AIPriceRecommender: React.FC<AIPriceRecommenderProps> = ({
   const handleApply = (price: number) => {
     onApplyPrice(price);
     setApplied(true);
-    setTimeout(() => setApplied(false), 3000);
+    setTimeout(() => setApplied(false), 2000);
   };
 
   const formatRupiah = (val: number) => {
@@ -77,180 +76,177 @@ export const AIPriceRecommender: React.FC<AIPriceRecommenderProps> = ({
   };
 
   return (
-    <div className="bg-gradient-to-br from-emerald-50 via-teal-50/40 to-green-50 border border-emerald-200/80 rounded-2xl p-5 shadow-sm">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-3 mb-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-sm">
-            <Sparkles className="w-4 h-4" />
-          </div>
-          <div>
-            <h4 className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
-              Panenku AI Smart Price Advisor
-              <span className="text-[10px] bg-emerald-600 text-white font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider">
-                AI Powered
-              </span>
-            </h4>
-            <p className="text-xs text-gray-600">
-              Rekomendasi harga jual kompetitif & menguntungkan berbasis kecerdasan buatan
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleGetRecommendation}
-          disabled={loading || !productName.trim()}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl shadow-xs transition-all shrink-0 cursor-pointer"
-        >
-          {loading ? (
-            <>
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              Menganalisis Pasar...
-            </>
-          ) : (
-            <>
-              <Sparkles className="w-3.5 h-3.5" />
-              {advice ? 'Analisis Ulang' : 'Minta Saran Harga AI'}
-            </>
-          )}
-        </button>
+    <div className="relative bg-gradient-to-br from-emerald-500 via-teal-600 to-green-600 rounded-2xl p-6 shadow-lg overflow-hidden">
+      {/* Animated Background Pattern */}
+      <div className="absolute inset-0 opacity-10">
+        <div className="absolute top-0 left-0 w-32 h-32 bg-white rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-0 right-0 w-40 h-40 bg-white rounded-full blur-3xl animate-pulse delay-700"></div>
       </div>
 
-      {/* Belum ada analisis */}
-      {!advice && !loading && (
-        <div className="bg-white/70 backdrop-blur-xs rounded-xl p-3 border border-emerald-100 flex items-center justify-between text-xs text-gray-600">
-          <span className="flex items-center gap-2">
-            <HelpCircle className="w-4 h-4 text-emerald-600 shrink-0" />
-            Masukkan nama komoditas di form, lalu klik tombol di kanan atas untuk melihat rekomendasi harga wajar.
-          </span>
-          <span className="text-gray-400 font-mono text-[11px]">
-            Harga input Anda: {currentPrice ? formatRupiah(currentPrice) : 'Rp 0'}
-          </span>
-        </div>
-      )}
-
-      {/* Hasil Analisis AI */}
-      {advice && (
-        <div className="mt-4 space-y-3.5">
-          {/* Main Price Card */}
-          <div className="bg-white rounded-xl p-4 border border-emerald-200/90 shadow-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pb-3 border-b border-gray-100">
-              {/* Rekomendasi Utama */}
-              <div className="sm:col-span-1 bg-emerald-50/70 p-3 rounded-lg border border-emerald-200/60">
-                <p className="text-[11px] font-medium text-emerald-800">Saran Harga Optimal</p>
-                <p className="text-xl font-extrabold text-emerald-700 mt-0.5">
-                  {formatRupiah(advice.recommendedPrice)}
-                  <span className="text-xs font-normal text-gray-600"> /{unit}</span>
-                </p>
-                <p className="text-[10px] text-emerald-700 font-medium mt-1">
-                  Margin maksimal & bersaing
-                </p>
-              </div>
-
-              {/* Rentang Pasar */}
-              <div className="bg-gray-50/80 p-3 rounded-lg border border-gray-200/60">
-                <p className="text-[11px] font-medium text-gray-600">Rentang Pasar (Min - Max)</p>
-                <p className="text-sm font-bold text-gray-800 mt-1">
-                  {formatRupiah(advice.minPrice)} - {formatRupiah(advice.maxPrice)}
-                </p>
-                <p className="text-[10px] text-gray-500 mt-1">Berdasarkan pasar grosir & eceran</p>
-              </div>
-
-              {/* Permintaan Pasar */}
-              <div className="bg-gray-50/80 p-3 rounded-lg border border-gray-200/60">
-                <p className="text-[11px] font-medium text-gray-600">Tingkat Permintaan</p>
-                <div className="flex items-center gap-1.5 mt-1">
-                  <span
-                    className={`inline-block w-2.5 h-2.5 rounded-full ${
-                      advice.demandLevel === 'Tinggi'
-                        ? 'bg-green-500'
-                        : advice.demandLevel === 'Sedang'
-                        ? 'bg-amber-500'
-                        : 'bg-blue-500'
-                    }`}
-                  />
-                  <span className="text-sm font-bold text-gray-800">{advice.demandLevel}</span>
-                </div>
-                <p className="text-[10px] text-gray-500 mt-1">Tren serapan pasar saat ini</p>
-              </div>
+      <div className="relative z-10">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/30">
+              <Sparkles className="w-5 h-5 text-white" />
             </div>
-
-            {/* Analisis Pasar & Keunggulan */}
-            <div className="pt-3 space-y-2">
-              <div className="flex items-start gap-2 text-xs text-gray-700">
-                <TrendingUp className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                <p>
-                  <strong className="text-gray-900">Analisis Pasar: </strong>
-                  {advice.marketAnalysis}
-                </p>
-              </div>
-
-              {advice.competitiveEdge && (
-                <div className="flex items-start gap-2 text-xs text-gray-700">
-                  <Lightbulb className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                  <p>
-                    <strong className="text-gray-900">Keunggulan Strategis: </strong>
-                    {advice.competitiveEdge}
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* Tips Jual Cepat */}
-            {advice.sellingTips && advice.sellingTips.length > 0 && (
-              <div className="mt-3 bg-emerald-50/50 p-2.5 rounded-lg border border-emerald-100">
-                <p className="text-[11px] font-bold text-emerald-900 mb-1 flex items-center gap-1">
-                  <span>💡 Tips Penjualan Sukses dari AI:</span>
-                </p>
-                <ul className="text-xs text-gray-700 space-y-1 list-disc list-inside">
-                  {advice.sellingTips.map((tip, idx) => (
-                    <li key={idx} className="leading-relaxed">
-                      {tip}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {/* Action Bar */}
-            <div className="mt-3.5 pt-3 border-t border-gray-100 flex items-center justify-between flex-wrap gap-2">
-              <span className="text-xs text-gray-500">
-                Harga saat ini di form: <strong>{formatRupiah(currentPrice || 0)}</strong>
-              </span>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleApply(advice.minPrice)}
-                  className="px-2.5 py-1 text-[11px] font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition"
-                  title="Gunakan harga batas bawah untuk penjualan cepat"
-                >
-                  Terapkan Min ({formatRupiah(advice.minPrice)})
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleApply(advice.recommendedPrice)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg shadow-xs transition"
-                >
-                  {applied ? (
-                    <>
-                      <CheckCircle className="w-3.5 h-3.5" />
-                      Harga Diterapkan!
-                    </>
-                  ) : (
-                    <>
-                      <span>Terapkan Saran ({formatRupiah(advice.recommendedPrice)})</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </>
-                  )}
-                </button>
-              </div>
+            <div>
+              <h4 className="text-base font-bold text-white flex items-center gap-2">
+                AI Smart Price Advisor
+                <span className="text-[9px] bg-amber-400 text-amber-900 font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
+                  AI Powered
+                </span>
+              </h4>
+              <p className="text-xs text-emerald-50/90">Saran harga berbasis pasar real-time</p>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={handleGetRecommendation}
+            disabled={loading || !productName.trim()}
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-bold text-emerald-700 bg-white hover:bg-emerald-50 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl shadow-md hover:shadow-lg transition-all shrink-0"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Menganalisis...
+              </>
+            ) : (
+              <>
+                <Zap className="w-4 h-4" />
+                Analisis Harga
+              </>
+            )}
+          </button>
         </div>
-      )}
+
+        {/* Hasil Analisis - Simple & Clean */}
+        {advice ? (
+          <div className="bg-white/95 backdrop-blur-sm rounded-xl p-5 shadow-xl">
+            {/* Price Range Cards */}
+            <div className="grid grid-cols-3 gap-3 mb-4">
+              {/* Min Price */}
+              <div className="text-center">
+                <div className="text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">
+                  Minimum
+                </div>
+                <div className="bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-200 rounded-xl p-3 hover:shadow-md transition-shadow">
+                  <div className="text-xl font-black text-blue-700">
+                    {formatRupiah(advice.minPrice)}
+                  </div>
+                  <div className="text-[10px] text-blue-600 mt-1 font-medium">/{unit}</div>
+                </div>
+              </div>
+
+              {/* Recommended Price - Highlighted */}
+              <div className="text-center">
+                <div className="flex items-center justify-center gap-1 mb-1.5">
+                  <TrendingUp className="w-3 h-3 text-emerald-600" />
+                  <span className="text-xs font-bold text-emerald-700 uppercase tracking-wide">
+                    Rekomendasi
+                  </span>
+                </div>
+                <div className="bg-gradient-to-br from-emerald-500 to-teal-600 border-2 border-emerald-400 rounded-xl p-3 shadow-lg hover:shadow-xl transition-shadow relative overflow-hidden">
+                  {/* Sparkle effect */}
+                  <div className="absolute top-0 right-0 w-16 h-16 bg-white/20 rounded-full blur-2xl"></div>
+                  <div className="relative text-2xl font-black text-white">
+                    {formatRupiah(advice.recommendedPrice)}
+                  </div>
+                  <div className="text-[10px] text-emerald-100 mt-1 font-bold">/{unit}</div>
+                  <div className="absolute bottom-1 right-2">
+                    <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Max Price */}
+              <div className="text-center">
+                <div className="text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">
+                  Maximum
+                </div>
+                <div className="bg-gradient-to-br from-purple-50 to-purple-100 border-2 border-purple-200 rounded-xl p-3 hover:shadow-md transition-shadow">
+                  <div className="text-xl font-black text-purple-700">
+                    {formatRupiah(advice.maxPrice)}
+                  </div>
+                  <div className="text-[10px] text-purple-600 mt-1 font-medium">/{unit}</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Demand Level Badge */}
+            <div className="flex items-center justify-center gap-2 mb-4">
+              <span className="text-xs text-gray-500 font-medium">Permintaan Pasar:</span>
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
+                  advice.demandLevel === 'Tinggi'
+                    ? 'bg-green-100 text-green-700 border border-green-300'
+                    : advice.demandLevel === 'Sedang'
+                    ? 'bg-amber-100 text-amber-700 border border-amber-300'
+                    : 'bg-blue-100 text-blue-700 border border-blue-300'
+                }`}
+              >
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    advice.demandLevel === 'Tinggi'
+                      ? 'bg-green-500 animate-pulse'
+                      : advice.demandLevel === 'Sedang'
+                      ? 'bg-amber-500'
+                      : 'bg-blue-500'
+                  }`}
+                />
+                {advice.demandLevel}
+              </span>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleApply(advice.recommendedPrice)}
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 rounded-xl shadow-md hover:shadow-lg transition-all"
+              >
+                {applied ? (
+                  <>
+                    <CheckCircle className="w-4 h-4" />
+                    Diterapkan!
+                  </>
+                ) : (
+                  <>
+                    <span>Terapkan Harga Optimal</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* Current Price Info */}
+            {currentPrice > 0 && (
+              <div className="mt-3 text-center">
+                <span className="text-xs text-gray-500">
+                  Harga saat ini: <strong className="text-gray-700">{formatRupiah(currentPrice)}</strong>
+                  {currentPrice < advice.minPrice && (
+                    <span className="ml-2 text-red-600 font-semibold">▼ Terlalu rendah</span>
+                  )}
+                  {currentPrice > advice.maxPrice && (
+                    <span className="ml-2 text-amber-600 font-semibold">▲ Terlalu tinggi</span>
+                  )}
+                  {currentPrice >= advice.minPrice && currentPrice <= advice.maxPrice && (
+                    <span className="ml-2 text-green-600 font-semibold">✓ Dalam rentang wajar</span>
+                  )}
+                </span>
+              </div>
+            )}
+          </div>
+        ) : !loading ? (
+          <div className="bg-white/90 backdrop-blur-sm rounded-xl p-4 text-center border-2 border-dashed border-white/40">
+            <Sparkles className="w-10 h-10 text-emerald-600 mx-auto mb-2 opacity-50" />
+            <p className="text-sm text-gray-600 font-medium">
+              Klik tombol <strong>"Analisis Harga"</strong> untuk mendapat saran harga AI
+            </p>
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 };
