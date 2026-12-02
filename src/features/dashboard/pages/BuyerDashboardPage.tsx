@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { buyerDashboardService, productService } from '@/services';
+import { buyerDashboardService, productService, authService } from '@/services';
 import { DashboardHero } from '../components/DashboardHero';
 import { DashboardStats } from '../components/DashboardStats';
 import { RecentTransactions } from '../components/RecentTransactions';
@@ -8,18 +8,30 @@ import { BecomeSellerCard } from '../components/BecomeSellerCard';
 import { DashboardRecommendations } from '../components/DashboardRecommendations';
 
 export const BuyerDashboardPage: React.FC = () => {
+  const currentUser = authService.getCurrentUser();
   const [stats, setStats] = useState(() => buyerDashboardService.getStats());
   const [transactions, setTransactions] = useState(() => buyerDashboardService.getRecentTransactions(6));
   const recommendedProducts = useMemo(() => productService.getAll(), []);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const loadData = async () => {
+      setLoading(true);
+      await buyerDashboardService.fetchFromSupabase(currentUser?.id);
+      setStats(buyerDashboardService.getStats());
+      setTransactions(buyerDashboardService.getRecentTransactions(6));
+      setLoading(false);
+    };
+
+    loadData();
+
     const handleRefresh = () => {
       setStats(buyerDashboardService.getStats());
       setTransactions(buyerDashboardService.getRecentTransactions(6));
     };
     window.addEventListener('dashboard-updated', handleRefresh);
     return () => window.removeEventListener('dashboard-updated', handleRefresh);
-  }, []);
+  }, [currentUser]);
 
   return (
     <div className="w-full space-y-6">
@@ -48,4 +60,3 @@ export const BuyerDashboardPage: React.FC = () => {
     </div>
   );
 };
-

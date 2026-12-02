@@ -13,8 +13,8 @@ import {
   Wallet,
 } from 'lucide-react';
 import { cartService } from '@/services/CartService';
-import { orderService, buyerDashboardService, authService } from '@/services';
-import type { CartItem, Order, BuyerTransaction } from '@/types';
+import { orderService, authService } from '@/services';
+import type { CartItem, Order } from '@/types';
 import cabaiBusukImg from '@/assets/cabai_busuk.jpg';
 
 export const CheckoutPage: React.FC = () => {
@@ -86,33 +86,15 @@ export const CheckoutPage: React.FC = () => {
 
       orderService.create(newOrder);
 
-      // Record in buyer dashboard transaction history
-      const nowStr = new Date().toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-      const summaryTitle = items
-        .map((i) => `${i.product.name} (${i.qty} ${i.product.unit})`)
-        .join(', ');
-
-      const newTrx: BuyerTransaction = {
-        id: 'trx-' + Date.now(),
-        code: orderCode,
-        title: summaryTitle.length > 40 ? summaryTitle.slice(0, 37) + '...' : summaryTitle,
-        date: nowStr,
-        amount: total,
-        status: 'PAID',
-        type: 'produk',
-      };
-      buyerDashboardService.addTransaction(newTrx);
-
       // Remove checked out items from cart
       items.forEach((item) => {
         cartService.removeItem(item.product.id);
       });
+
+      // Trigger dashboard update event
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('dashboard-updated'));
+      }
 
       setIsSubmitting(false);
       setOrderSuccess(newOrder);
